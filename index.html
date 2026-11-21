@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>3D 트리 → QR · ZEROCORNER / Vertex</title>
+<meta name="description" content="터치하면 QR로 변신하는 3D 입자 트리 화면 2종 — 제로코너(한국어) / Vertex(영어·베트남어)">
+<style>
+  :root{
+    --bg:#04090b; --card:#0b1512; --line:rgba(159,245,192,.16);
+    --ink:#f4f7f5; --dim:#9fb3aa; --accent:#9ff5c0; --accent2:#5ce09a;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:radial-gradient(circle at 50% -10%,#0d2b1c 0%,#071a12 45%,#04090b 100%);
+    color:var(--ink); font-family:var(--font); -webkit-font-smoothing:antialiased;
+    display:flex; align-items:center; justify-content:center;
+    padding:max(24px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom));
+  }
+  main{width:100%;max-width:520px}
+  .tree{font-size:34px;line-height:1;margin-bottom:14px}
+  h1{font-size:clamp(20px,5.6vw,26px);margin:0 0 8px;letter-spacing:-.02em}
+  .lede{margin:0 0 22px;color:var(--dim);font-size:14.5px;line-height:1.6}
+  a.card{
+    display:block;text-decoration:none;color:inherit;
+    background:linear-gradient(180deg,rgba(92,224,154,.09),rgba(9,20,16,.9));
+    border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 12px;
+    transition:transform .15s ease,border-color .15s ease,background .15s ease;
+  }
+  a.card:active{transform:scale(.985)}
+  a.card:hover{border-color:rgba(159,245,192,.4)}
+  .row{display:flex;align-items:center;gap:12px}
+  .badge{
+    flex:0 0 auto;font-size:11px;font-weight:700;letter-spacing:.08em;
+    padding:5px 9px;border-radius:999px;border:1px solid var(--line);color:var(--accent);
+    background:rgba(159,245,192,.07)
+  }
+  .name{font-size:16.5px;font-weight:700;letter-spacing:-.01em}
+  .path{margin-left:auto;color:var(--accent2);font-size:13px;font-weight:600}
+  .desc{margin:10px 0 0;color:var(--dim);font-size:13.5px;line-height:1.55}
+  .hint{margin:20px 0 0;color:#7e918a;font-size:12.5px;line-height:1.7}
+  code{background:rgba(255,255,255,.06);padding:1px 5px;border-radius:5px;font-size:12px}
+  footer{margin-top:22px;color:#63776f;font-size:11.5px;letter-spacing:.02em}
+</style>
+</head>
+<body>
+<main>
+  <div class="tree" aria-hidden="true">🎄✨</div>
+  <h1>터치하면 QR로 변신하는 3D 트리</h1>
+  <p class="lede">화면을 한 번 터치하면 3D 입자 트리가 매장 혜택 QR 코드로 바뀝니다. 인쇄물 없이 링크만 눌러 바로 실행되는 단일 HTML 파일 2종입니다.</p>
+
+  <a class="card" href="./zerocorner/">
+    <div class="row">
+      <span class="badge">한국어</span>
+      <span class="name">ZEROCORNER</span>
+      <span class="path">/zerocorner/ →</span>
+    </div>
+    <p class="desc">55인치 키오스크 대기화면용. 매장명·이벤트 문구·QR 링크를 화면에서 직접 수정할 수 있습니다. 기본 링크 zerocorner.kr</p>
+  </a>
+
+  <a class="card" href="./vertex/">
+    <div class="row">
+      <span class="badge">EN · VI</span>
+      <span class="name">Vertex</span>
+      <span class="path">/vertex/ →</span>
+    </div>
+    <p class="desc">영어·베트남어 이중 언어. 학부모 상담 신청용 Zalo 링크 QR로 연결됩니다. 기본 링크 zalo.me/84974031183</p>
+  </a>
+
+  <p class="hint">
+    휴대폰 사용 팁 · 첫 터치로 QR 전환, 다시 터치하면 트리로 돌아옵니다.<br>
+    키오스크 · 태블릿은 가로 화면 전체를 그대로 띄우면 됩니다(전체화면 <code>F11</code> 또는 홈 화면에 추가).
+  </p>
+  <footer>ZEROCORNER · Vertex — single-file 3D tree / QR signage</footer>
+</main>
+</body>
+</html>
