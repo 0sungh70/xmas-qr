@@ -1060,6 +1060,12 @@
         try{ obj = r.json ? JSON.parse(r.json) : null; }catch(e){ obj = null; }
         if(!obj) return;
         var kind = (r.kind === 'product') ? 'product' : 'order';
+        if(kind === 'order'){
+          if(!obj || !Array.isArray(obj.lines) || !obj.lines.length) return;   // 형식이 깨진 행은 무시
+          if(typeof obj.status !== 'string' || STATUS.indexOf(obj.status) < 0) obj.status = '입금대기';
+        } else if(!obj || typeof obj.name !== 'string'){
+          return;
+        }
         var cur = kind === 'product' ? productsMap[r.uid] : ordersMap[r.uid];
         var sRev = Number(r.rev) || 0, sUpd = Number(r.updatedAt) || 0;
         if(!cur){ adoptRemote(kind, r, obj); added++; return; }
