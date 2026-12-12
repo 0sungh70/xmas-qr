@@ -1,0 +1,25 @@
+{
+  "name": "지역 유통 발주·정산",
+  "short_name": "지역유통 장부",
+  "description": "셀러 도매 발주와 본사·거점 정산을 한 화면에서. 설치하면 인터넷 없이도 열립니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0F172A",
+  "categories": ["business", "productivity", "finance"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "셀러 도매 발주", "short_name": "발주", "url": "./index.html?tab=order" },
+    { "name": "본사·거점 정산", "short_name": "정산", "url": "./index.html?tab=dash" },
+    { "name": "장부 관리", "short_name": "장부", "url": "./index.html?tab=data" }
+  ]
+}
