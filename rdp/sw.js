@@ -1,5 +1,5 @@
 /* 지역 유통 발주·정산 — Service Worker (오프라인 실행 + 설치 요건) */
-const CACHE = 'rdp-shell-v1.1.0';
+const CACHE = 'rdp-shell-v1.1.2';
 const ASSETS = [
   './',
   './index.html',
