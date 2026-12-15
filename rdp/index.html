@@ -118,7 +118,7 @@
   .legend{display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:9px; font-size:11.5px; color:var(--muted)}
   .legend li{display:flex; align-items:center; gap:5px; white-space:nowrap}
   .legend i{width:8px;height:8px;border-radius:2px;display:inline-block}
-  #hdrRibbon[hidden], #hdrLegend[hidden], #calcMain[hidden], #calcLock[hidden]{display:none}
+  #hdrRibbon[hidden], #hdrLegend[hidden], #calcMain[hidden], #calcLock[hidden], #sampleNote[hidden]{display:none}
 
   /* ---------- tabs ---------- */
   .tabs{
@@ -545,7 +545,7 @@
   <section class="panel" id="panel-dash" role="tabpanel" aria-labelledby="tab-dash" hidden>
     <div class="note" id="sampleNote" hidden>
       <span class="ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 3.5 18 17H2z"/><path d="M10 8v4M10 14.2v.6"/></svg></span>
-      <div><b>예시 발주 6건이 들어 있습니다.</b> 숫자 감각을 보시라고 넣은 예시입니다. 실제 발주를 시작하기 전에 정리하세요. <button class="btn ghost sm" data-act="clearsamples" style="margin-top:6px">예시 발주 비우기</button></div>
+      <div><b>예시 발주가 들어 있습니다.</b> 숫자 감각을 보시라고 넣은 예시입니다. 실제 발주를 시작하기 전에 정리하세요. <button class="btn ghost sm" data-act="clearsamples" style="margin-top:6px">예시 발주 비우기</button></div>
     </div>
 
     <section class="card hqcard" id="hqSettleCard">
@@ -695,7 +695,7 @@
 
   <footer>
     <b>지역 유통 플랫폼 · 도매 발주<span id="footModel"> &amp; 20:15:15 정산</span></b><br>
-    v1.1.3 · 본사(김 대표) 전용 상품 등록 · 셀러는 조회·발주만 · 정가 10만 원 · 공급원가 5만 원 기준 예시. 실제 정산 전 계좌 입금 내역을 확인하세요. 셀러 정가 준수 위반 시 공급을 중단하는 조항이 계약서에 필요합니다.
+    v1.1.4 · 입금 계좌(새마을금고)와 초기 상품 7종 반영 · 본사(김 대표) 전용 상품 등록 · 셀러는 조회·발주만. 실제 정산 전 계좌 입금 내역을 확인하세요. 셀러 정가 준수 위반 시 공급을 중단하는 조항이 계약서에 필요합니다.
   </footer>
 </div>
 
@@ -809,6 +809,10 @@
   meta.hqUnlocked = meta.hqUnlocked === true;
   function saveMeta(){ writeJSON(localStorage, KEY.meta, meta); }
   function deviceLabel(){ return meta.label || ('기기 ' + meta.deviceId.slice(-3).toUpperCase()); }
+
+  /* ---- 입금 계좌 기본값: 김강현 대표님 지정 단일 계좌 ---- */
+  var DEFAULT_ACCOUNT = '새마을금고 9003-3009-9501-9 김대훈';
+  function defaultAccount(){ return meta.acctSet ? '' : DEFAULT_ACCOUNT; }
 
   /* ---- 계좌번호: 화면 마스킹 + 저장소 평문 회피(간단 난독화) ---- */
   function maskAcct(s){
@@ -940,32 +944,73 @@
     return did;
   }
 
-  /* ---------------- seed ---------------- */
+  /* ---------------- seed : 확정 초기 상품 7종 (v1.1.4) ---------------- */
+  var CATALOG_REV = 2;
+  var DG_PICKUP = '광주 남구 거점에서 직접 픽업 (당일 저녁 수령 가능) · 택배 원하시면 말씀해 주세요';
   function seedProducts(){
-    return {
-      p1:{ id:'p1', name:'프리미엄 무선청소기', cat:'생활가전', hub:'광주 남구 거점', retail:289000, cost:144500, spec:'흡입력 250W · 배터리 2개 · 본체 4.2kg', sample:true },
-      p2:{ id:'p2', name:'친환경 주방세트 5종', cat:'주방', hub:'광주 남구 거점', retail:129000, cost:64500, spec:'스테인리스 304 · 냄비 3 + 팬 2 · PFOA free', sample:true },
-      p3:{ id:'p3', name:'차량용 스마트 거치대', cat:'차량용품', hub:'수도권 거점', retail:59000, cost:29500, spec:'무선충전 15W · 자동 클램프 · 관절 3단', sample:true },
-      p4:{ id:'p4', name:'소형 안마기', cat:'건강', hub:'호남 동부 거점', retail:89000, cost:44500, spec:'목·어깨 겸용 · 온열 · 5단 진동', sample:true }
-    };
+    var L = [
+      { id:'q1', name:'하루틴 리포좀 멀티비타민 데일리 (30정)', cat:'건강기능식품', retail:8900, cost:4450,
+        spec:'30정 1통 · 한 달분',
+        hook1:'하루 한 알로 끝내는 리포좀 멀티비타민입니다.',
+        hook2:'알약이 커서 부담되셨던 분들, 흡수 잘 되는 리포좀으로 바꿔 보세요.',
+        term:'이번 주 20통 준비', bundle:'',
+        chat:'"비타민 1통 오늘 픽업"이라고 채팅 주시면 시간 맞춰 두겠습니다.',
+        tags:'#광주남구 #백운동 #멀티비타민 #리포좀비타민' },
+      { id:'q2', name:'NH농협 엑스트라버진 올리브오일 캡슐 (72캡슐)', cat:'건강기능식품', retail:12900, cost:6450,
+        spec:'72캡슐 1통 · 두 달분',
+        hook1:'요리 안 해도 오일 챙기는 방법, 엑스트라버진 올리브오일 캡슐입니다.',
+        hook2:'한 통에 72캡슐이라 하루 한 알씩 두 달 넘게 드실 수 있어요.',
+        term:'이번 주 15통 준비', bundle:'',
+        chat:'"올리브오일 캡슐 1통"이라고 채팅 주시면 준비해 두겠습니다.',
+        tags:'#광주남구 #백운동 #올리브오일 #엑스트라버진' },
+      { id:'q3', name:'메가 콘드로이친 1200 상어연골 (3개월분)', cat:'건강기능식품', retail:9900, cost:4950,
+        spec:'3개월분 1병',
+        hook1:'관절 걱정되는 부모님 선물로 많이 찾으시는 콘드로이친입니다.',
+        hook2:'3개월분이라 한 번 받아 두시면 드시기가 편해요.',
+        term:'이번 주 15병 준비', bundle:'',
+        chat:'"콘드로이친 1병"이라고 채팅 주시면 준비해 두겠습니다.',
+        tags:'#광주남구 #백운동 #콘드로이친 #관절건강' },
+      { id:'q4', name:'제로바이브 알파시클로덱스트린', cat:'건강기능식품', retail:5900, cost:2950,
+        spec:'1박스 · 낱개 포장',
+        hook1:'식후가 늘 신경 쓰이시는 분들이 찾는 알파시클로덱스트린이에요.',
+        hook2:'한 포씩 낱개 포장이라 들고 다니며 챙기기 편합니다.',
+        term:'이번 주 30박스 준비', bundle:'2박스 묶으면 11,800원입니다 (정가 그대로).',
+        chat:'"제로바이브 2박스"라고 채팅 주시면 두 개 같이 챙겨 두겠습니다.',
+        tags:'#광주남구 #백운동 #알파시클로덱스트린 #식후관리' },
+      { id:'q5', name:'차스코 헴프 대마종자유 (1+1)', cat:'건강기능식품', retail:6900, cost:3450,
+        spec:'1+1 · 2병',
+        hook1:'하나 사면 하나 더, 헴프 대마종자유 1+1입니다.',
+        hook2:'오메가 3·6·9를 한 번에 챙기시려는 분들께 잘 맞습니다.',
+        term:'이번 주 20세트 준비', bundle:'',
+        chat:'"헴프오일 1+1 한 세트"라고 채팅 주시면 준비해 두겠습니다.',
+        tags:'#광주남구 #백운동 #헴프오일 #대마종자유' },
+      { id:'q6', name:'산양유 초유 멀티비타민 유산균', cat:'건강기능식품', retail:7900, cost:3950,
+        spec:'1통 · 1일 1포',
+        hook1:'산양유 초유에 비타민과 유산균까지 같이 담은 제품입니다.',
+        hook2:'속이 예민해서 잘 못 드시던 분들도 많이 찾으세요.',
+        term:'이번 주 20통 준비', bundle:'',
+        chat:'"산양유 유산균 1통"이라고 채팅 주시면 준비해 두겠습니다.',
+        tags:'#광주남구 #백운동 #산양유 #초유유산균' },
+      { id:'q7', name:'생유산균 프로메디칸 (NH 생유산균)', cat:'건강기능식품', retail:5000, cost:2500,
+        spec:'1통 · 1일 1포 · 한 달분',
+        hook1:'장이 불편하실 때 챙기기 좋은 생유산균입니다.',
+        hook2:'한 통에 한 달분, 부담 없는 가격으로 올렸어요.',
+        term:'이번 주 40통 준비', bundle:'2통 10,000원 / 3통 15,000원 (정가 그대로, 묶어 드립니다).',
+        chat:'"생유산균 3통"이라고 채팅 주시면 묶어서 준비해 두겠습니다.',
+        tags:'#광주남구 #백운동 #생유산균 #프로바이오틱스' }
+    ];
+    var out = {};
+    L.forEach(function(p){
+      p.hub = p.hub || HUBS[0];
+      p.sample = false;
+      p.pickup = p.pickup || DG_PICKUP;
+      out[p.id] = p;
+    });
+    return out;
   }
   function lineOf(p, qty){
     var e = econ(p.retail, p.cost);
     return { pid:p.id, name:p.name, qty:qty, retail:e.retail, wholesale:e.wholesale, hq:e.hq, hub:e.hub, seller:e.seller };
-  }
-  function seedOrders(P){
-    function mk(no, seller, hub, status, iso, items, sample){
-      return { id:no, uid:no, no:no, seller:seller, hub:hub, status:status, createdAt:iso, sample:!!sample, rev:1, updatedAt:Date.parse(iso)||Date.now(), hist:[],
-               lines: items.map(function(it){ return lineOf(P[it[0]], it[1]); }) };
-    }
-    return [
-      mk('RDP-261210-014','김미란','광주 남구 거점','입금확인','2026-12-10T14:22:00+09:00',[['p1',2],['p3',5]],true),
-      mk('RDP-261211-021','박정우','수도권 거점','출고·픽업완료','2026-12-11T09:40:00+09:00',[['p2',4]],true),
-      mk('RDP-261211-028','이수경','광주 남구 거점','출고·픽업완료','2026-12-11T15:05:00+09:00',[['p4',6]],true),
-      mk('RDP-261212-003','최윤정','수도권 거점','입금확인','2026-12-12T08:15:00+09:00',[['p1',3],['p2',2]],true),
-      mk('RDP-261212-006','정하늘','광주 남구 거점','입금확인','2026-12-12T09:02:00+09:00',[['p3',12]],true),
-      mk('RDP-261212-009','배준호','광주 남구 거점','입금대기','2026-12-12T10:48:00+09:00',[['p1',1],['p4',2]],true)
-    ];
   }
 
   /* ---------------- state ---------------- */
@@ -976,7 +1021,7 @@
   var savedSettings = readJSON(localStorage, KEY.settings) || {};
   var settings = {
     seller: typeof savedSettings.seller === 'string' ? savedSettings.seller : defaults.seller,
-    account: decAcct(savedSettings.accountEnc || savedSettings.account),
+    account: decAcct(savedSettings.accountEnc || savedSettings.account) || defaultAccount(),
     hub: HUBS.indexOf(savedSettings.hub) >= 0 ? savedSettings.hub : defaults.hub,
     calc: Object.assign({}, defaults.calc, savedSettings.calc || {}),
     seq: savedSettings.seq || {}
@@ -995,13 +1040,27 @@
   }
   rebuildFromMaps();
 
-  // 첫 실행: 상품 4종 + 예시 발주 6건 (예시는 공용 장부로 올리지 않음)
-  if(!Object.keys(productsMap).length && !orders.length){
+  // 카탈로그를 확정 초기 상품 7종 기준으로 맞춥니다 (v1.1.4)
+  // · 이전 버전의 예시 상품·예시 발주만 정리하고, 본사가 직접 등록한 상품은 그대로 둡니다.
+  if(meta.catalogRev !== CATALOG_REV){
+    Object.keys(productsMap).forEach(function(uid){
+      var p = productsMap[uid];
+      if(p && p.sample === true && !p.deleted){ var rp = Object.assign({}, p); rp.deleted = true; saveProductRec(rp); }
+    });
+    Object.keys(ordersMap).forEach(function(uid){
+      var o = ordersMap[uid];
+      if(o && o.sample === true && !o.deleted){ var ro = Object.assign({}, o); ro.deleted = true; saveOrderRec(ro); }
+    });
     var seedP = seedProducts();
-    Object.keys(seedP).forEach(function(id){ var p = seedP[id]; p.uid = p.id = id; saveProductRec(p); });
-    seedOrders(seedP).forEach(function(o){ o.uid = o.id = o.no; saveOrderRec(o); });
+    Object.keys(seedP).forEach(function(id){
+      var cur = productsMap[id];
+      if(cur && !cur.deleted) return;
+      var p = Object.assign({}, seedP[id]); p.uid = p.id = id; saveProductRec(p);
+    });
+    meta.catalogRev = CATALOG_REV; saveMeta();
     rebuildFromMaps();
-    dirty = []; saveDirty();
+    dirty = dirty.filter(function(u){ var r = productsMap[u] || ordersMap[u]; return !(r && r.sample === true); });
+    saveDirty();
   }
 
   var cart = (function(){
@@ -1381,6 +1440,7 @@
     var sheetEl = $('#sheet');
     var v = (($('#acctInput', sheetEl) || {}).value || '').trim();
     settings.account = v;
+    meta.acctSet = true;
     if(v) meta.acctNoStore = false;
     persistSettings(); saveMeta();
     closeSheet(); renderCart(); renderDash(); if(activeTab === 'data') renderDataTab();
@@ -1393,7 +1453,7 @@
   }
   function toggleAcctNoStore(){
     meta.acctNoStore = !meta.acctNoStore;
-    if(meta.acctNoStore) settings.account = '';      // 저장하지 않음: 메모리에서도 비움
+    if(meta.acctNoStore){ settings.account = ''; meta.acctSet = true; }   // 저장하지 않음: 메모리에서도 비움
     saveMeta(); persistSettings();
     renderCart(); renderDash(); if(activeTab === 'data') renderAcctBox();
     toast(meta.acctNoStore ? '이 기기에 계좌를 저장하지 않습니다' : '계좌를 저장합니다');
@@ -2184,22 +2244,32 @@
       }
     );
   }
+  /* 당근 문구 — 복붙 4칸 공식 (「복붙으로 끝내는 당근마켓 단골 30명 세팅법」)
+     ① 첫 두 줄 핵심 훅  ② 가격·구성·마감 숫자  ③ 거점 픽업 안내  ④ 채팅 예약 1줄 */
+  function danggeunText(p){
+    var e = econ(p.retail, p.cost);
+    var hubTag = p.hub.replace('거점','').trim().replace(/\s+/g,'');
+    var hook1 = p.hook1 || (p.name + ' 동네에서 직접 받아 가세요.');
+    var hook2 = p.hook2 || ('구성은 ' + (p.spec || p.name) + ', 정가 ' + won(e.retail) + '원 그대로입니다.');
+    var nums = won(e.retail) + '원 · ' + (p.spec || p.name) + ' · ' + (p.term || '이번 주 준비 수량만');
+    if(p.bundle) nums += '\n' + p.bundle;
+    var pickup = p.pickup || (p.hub + '에서 직접 픽업 (당일 수령 가능) · 택배 원하시면 말씀해 주세요');
+    var chat = p.chat || ('"' + p.name + ' 1개 픽업"이라고 채팅 주시면 시간 맞춰 준비해 두겠습니다.');
+    var tags = p.tags || ('#' + hubTag + ' #' + p.cat.replace(/\s+/g,'') + ' #' + p.name.replace(/[\s()]/g,''));
+    return hook1 + '\n' + hook2 + '\n\n' + nums + '\n\n' + pickup + '\n\n' + chat + '\n\n' + tags;
+  }
   function openDanggeunSheet(pid){
     var p = products[pid]; if(!p) return;
     var e = econ(p.retail, p.cost);
-    var hubTag = p.hub.replace('거점','').trim().replace(/\s+/g,'');
-    var text = '【'+p.name+'】 '+won(e.retail)+'원\n'
-      + '· '+p.hub+'에서 직접 픽업 (당일 수령 가능)\n'
-      + '· 정가 판매 상품 — 할인·흥정 불가\n'
-      + (p.spec ? '· 구성: '+p.spec+'\n' : '')
-      + '· 구매 후 1년 A/S (제조사 기준)\n'
-      + '· 문의 주시면 실물 사진 보내드립니다\n\n'
-      + '#'+hubTag+' #'+p.cat.replace(/\s+/g,'')+' #'+p.name.replace(/\s+/g,'');
+    var text = danggeunText(p);
     openSheet(
       '<button class="iconbtn closeX" data-act="closesheet" aria-label="닫기">'+ICON.close+'</button>'
-      + '<h3 id="sheetTitle">당근 비즈프로필 문구</h3>'
-      + '<p class="lead">'+esc(p.name)+' · 정가 '+won(e.retail)+'원 준수. 그대로 복사해 상품 등록에 붙여 넣으세요.</p>'
+      + '<h3 id="sheetTitle">당근 문구 (복붙 4칸)</h3>'
+      + '<p class="lead">'+esc(p.name)+' · 정가 '+won(e.retail)+'원 준수. 그대로 복사해 상품 설명에 붙여 넣으세요.</p>'
       + '<textarea class="copytxt" id="dgText" readonly>'+esc(text)+'</textarea>'
+      + '<p class="dnote">순서는 <b>① 첫 두 줄 훅 → ② 가격·구성·마감 숫자 → ③ 거점 픽업 안내 → ④ 채팅 예약 1줄</b>입니다.'
+      + (p.bundle ? ' 이 상품은 <b>묶음 안내</b>가 ②에 들어 있습니다(정가 합계 그대로).' : '')
+      + ' 문구의 준비 수량·마감 표현은 그날 재고에 맞게 바꿔 쓰세요.</p>'
       + '<p class="dnote">일반 중고거래 게시판의 반복 신상품 판매는 전문판매업자 제재 대상입니다. <b>비즈프로필 + 당근 상품판매 서비스</b>로 등록하고, 수령은 거점 픽업으로 안내하세요.</p>'
       + '<div class="acts"><button class="btn ghost" data-act="closesheet">닫기</button><button class="btn dark" data-act="seldg">전체 선택</button><button class="btn primary" data-act="copydg" data-pid="'+p.id+'">'+ICON.copy+'문구 복사</button></div>'
       + '<p class="dnote">복사가 안 되면 <b>전체 선택</b>을 누른 뒤 문구를 길게 눌러 복사하세요.</p>',
