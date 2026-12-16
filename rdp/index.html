@@ -478,6 +478,23 @@
   .hqnum span{white-space:nowrap}
   .hqacts{display:flex; gap:6px; margin-left:auto}
   .pininput{font-family:var(--mono); letter-spacing:.45em; text-align:center; font-size:19px; max-width:170px}
+
+  /* ================= v1.1.5 : 셀러 최종 판매가 시뮬레이터 ================= */
+  .simbox{margin-top:-2px; padding:9px 10px; border:1px dashed var(--line-strong); border-radius:11px; background:var(--surface-2); min-width:0}
+  .simtop{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
+  .simtop label{font-size:11px; font-weight:700; color:var(--ink-2); white-space:nowrap}
+  .simtop label small{font-weight:600; color:var(--muted); font-size:10px; margin-left:2px}
+  .simctl{display:flex; align-items:center; gap:4px; flex:0 0 auto; min-width:0}
+  .simctl input{width:82px; border:1px solid var(--line-strong); border-radius:8px; background:var(--surface); color:var(--ink); text-align:right; font-family:var(--mono); font-size:12.5px; font-weight:700; padding:5px 7px; -moz-appearance:textfield}
+  .simctl input::-webkit-outer-spin-button,.simctl input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+  .simctl span{font-size:10.5px; color:var(--muted); font-weight:600}
+  .simout{margin-top:4px; font-size:11.5px; color:var(--muted); font-weight:600; line-height:1.35}
+  .simout b{font-family:var(--mono); font-weight:800; color:var(--emerald)}
+  .simout b.neg{color:var(--danger)}
+  .simout span{font-size:10.5px; color:var(--muted); font-weight:600}
+  .simreset{margin-left:2px; border:1px solid var(--line-strong); background:var(--surface); color:var(--muted); font-size:10.5px; font-weight:700; border-radius:7px; padding:4px 6px; white-space:nowrap}
+  .simreset:hover{color:var(--ink)}
+  .dgsheet .dglabel{font-size:11px; font-weight:700; color:var(--muted); letter-spacing:.02em; margin-bottom:4px; display:block}
 </style>
 </head>
 <body>
@@ -492,8 +509,8 @@
       <span class="phase-badge"><i></i>1단계 · 셀러 도매 선결제</span>
     </div>
     <div class="sysbar" id="sysbar"></div>
-    <p class="lede" id="hdrLede">정가에서 공급원가를 뺀 마진을 본사·거점·셀러가 나눕니다. 하위 추천 수당은 0원인 단층 구조이고, 셀러는 <b>도매가로 먼저 결제</b>해 정가에 판매합니다.</p>
-    <div class="ribbon big" id="hdrRibbon" role="img" aria-label="정가 10만 원 기준 구성"></div>
+    <p class="lede" id="hdrLede">셀러는 <b>도매가(기준가의 90%)로 먼저 결제</b>하고 최종 판매가는 스스로 정해 팝니다. 기준가 그대로 팔면 10%가 기본 마진이고, 더 비싸게 팔면 초과분은 전액 셀러 수익입니다. 본사 정산은 <b>02 탭 PIN</b>을 풀어야 보입니다.</p>
+    <div class="ribbon big" id="hdrRibbon" role="img" aria-label="기준가 10만 원 기준 구성"></div>
     <ul class="legend" id="hdrLegend"></ul>
   </header>
 
@@ -508,7 +525,7 @@
   <section class="panel" id="panel-order" role="tabpanel" aria-labelledby="tab-order">
     <div class="note">
       <span class="ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7.5"/><path d="M10 6.2v4.3l2.8 1.7"/></svg></span>
-      <div><b>1단계는 계좌이체 선결제입니다.</b> 셀러가 도매가를 먼저 입금하면 거점에서 검수·픽업으로 넘기고, 셀러는 정가에 판매해 자기 몫을 가져갑니다. 미수금도 PG 수수료도 없는 구간입니다.</div>
+      <div><b>1단계는 계좌이체 선결제입니다.</b> 셀러가 내 공급가(참고 기준가의 90%)를 먼저 입금하면 거점에서 검수·픽업으로 넘기고, 셀러는 <b>최종 판매가를 자유롭게 정해</b> 팝니다. 기준가로 팔면 10%가 기본 마진이고, 더 높이 팔면 초과분은 전액 셀러 수익입니다. 미수금도 PG 수수료도 없는 구간입니다.</div>
     </div>
 
     <div class="layout">
@@ -517,7 +534,7 @@
           <h2>상품 카탈로그 <span class="sub" id="prodCount"></span></h2>
           <span class="lockchip">본사 등록 상품</span>
         </div>
-        <p class="pspec" style="margin-top:2px">정가는 셀러가 바꾸지 않는 판매 기준가입니다. 상품 등록·수정은 <b>본사(김 대표)</b>만 02 본사·거점 정산 탭의 <b>본사 상품 관리</b>에서 합니다.</p>
+        <p class="pspec" style="margin-top:2px">참고 기준가(매장가)는 본사가 정한 기준입니다. <b>최종 판매 단가는 셀러가 자율 책정</b>합니다 — 기준가로 팔면 10% 기본 마진, 더 받은 금액은 전액 셀러 수익입니다. 상품 등록·수정은 <b>본사(김 대표)</b>만 02 정산 탭의 <b>본사 상품 관리</b>에서 합니다.</p>
         <div class="pgrid" id="pgrid"></div>
       </div>
 
@@ -550,7 +567,7 @@
 
     <section class="card hqcard" id="hqSettleCard">
       <div class="card-h">
-        <h2>본사 전용 정산 <span class="sub">공동 수익 풀·배분</span></h2>
+        <h2>본사 전용 정산 <span class="sub">본사 PIN 전용</span></h2>
         <span class="lockchip" id="hqSettleChip">🔒 잠김</span>
       </div>
       <div class="card-b" id="hqSettleBox"></div>
@@ -587,17 +604,17 @@
     </section>
     <div class="calcgrid" id="calcMain">
       <section class="card calcctl">
-        <div class="card-h"><h2>입력 <span class="sub">정가·원가·목표·고정비</span></h2></div>
+        <div class="card-h"><h2>입력 <span class="sub">기준가·공급원가·목표·고정비</span></h2></div>
         <div class="card-b">
           <div class="ctl">
-            <div class="ctl-head"><label for="nRetail">판매가 (정가)</label>
-              <div class="numbox"><input id="nRetail" type="number" inputmode="numeric" min="1000" step="1000" aria-label="판매가"><span class="u">원</span></div>
+            <div class="ctl-head"><label for="nRetail">참고 기준가 (매장가)</label>
+              <div class="numbox"><input id="nRetail" type="number" inputmode="numeric" min="1000" step="1000" aria-label="참고 기준가"><span class="u">원</span></div>
             </div>
-            <input type="range" id="cRetail" min="10000" max="1000000" step="1000" aria-label="판매가 슬라이더">
+            <input type="range" id="cRetail" min="10000" max="1000000" step="1000" aria-label="참고 기준가 슬라이더">
             <div class="rangehint"><span>1만</span><span>100만</span></div>
           </div>
           <div class="ctl">
-            <div class="ctl-head"><label for="nCost">공급원가</label>
+            <div class="ctl-head"><label for="nCost">공급원가 (매입원가 · 기준가 70% 이하)</label>
               <div class="numbox"><input id="nCost" type="number" inputmode="numeric" min="0" step="1000" aria-label="공급원가"><span class="u">원</span></div>
             </div>
             <input type="range" id="cCost" min="0" max="990000" step="1000" aria-label="공급원가 슬라이더">
@@ -620,7 +637,7 @@
           <div class="resetrow">
             <button class="btn ghost sm block" data-act="calcreset">기준 예시로 되돌리기</button>
           </div>
-          <p class="dnote">고정비 기본값 60만 원 = 거점 운영 25만 + 셀러 교육 15만 + 기타 20만.</p>
+          <p class="dnote">고정비 기본값 60만 원 = 거점 운영 25만 + 셀러 교육 15만 + 기타 20만. 기준가 10만 원·공급원가 5만 원이면 본사 몫 3만 원(기준가 30%), 지사 1만 원, 셀러 기본 마진 1만 원입니다.</p>
         </div>
       </section>
 
@@ -694,8 +711,8 @@
   </section>
 
   <footer>
-    <b>지역 유통 플랫폼 · 도매 발주<span id="footModel"> &amp; 20:15:15 정산</span></b><br>
-    v1.1.4 · 입금 계좌(새마을금고)와 초기 상품 7종 반영 · 본사(김 대표) 전용 상품 등록 · 셀러는 조회·발주만. 실제 정산 전 계좌 입금 내역을 확인하세요. 셀러 정가 준수 위반 시 공급을 중단하는 조항이 계약서에 필요합니다.
+    <b>지역 유통 플랫폼 · 도매 발주<span id="footModel"></span></b><br>
+    v1.1.5 · 기준가·공급가 수익 구조 개편(셀러 최종 판매가 자율 책정) · 입금 계좌(새마을금고)와 초기 상품 7종 반영 · 본사(김 대표) 전용 상품 등록 · 셀러는 조회·발주만. 실제 정산 전 계좌 입금 내역을 확인하세요.
   </footer>
 </div>
 
@@ -724,10 +741,15 @@
   'use strict';
 
   /* =========================================================
-     단일 수치 모델 — work/지역유통_최적플랜_2026-12-11/model.py 와 동일
-     마진 = 정가 − 공급원가,  마진을 본사 40 : 거점 30 : 셀러 30 으로 분배
+     단일 수치 모델 (v1.1.5) — 김강현 대표 최신 수익 구조
+     기준 단가 R (사진 속 단가 · 참고 매장가)
+       · 셀러 공급가 W = R × 90%   (셀러 기본 마진 = R − W = R × 10%)
+       · 지사(거점) 몫   = R × 10%
+       · 공급원가 C     = 매입원가 (기본 R × 70% 이하, 실제 입력값)
+       · 본사 몫        = 나머지 = W − 지사 몫 − C
+       · 본사 몫 내부   = 김강현 60 : 홍영성 40 공동 수익 풀
      ========================================================= */
-  var SHARE = { hq:0.40, hub:0.30, seller:0.30 };
+  var SHARE = { supply:0.90, hub:0.10, costMax:0.70 };
   var KIM = 0.60, HONG = 0.40;
   var BASE = { retail:100000, cost:50000, volume:600, fixed:600000, safe:0.03, pg:0.029 };
   var HUBS = ['광주 남구 거점','수도권 거점','호남 동부 거점'];
@@ -766,15 +788,17 @@
   function ymd(d){ d = d||new Date(); return d.getFullYear()+pad(d.getMonth()+1,2)+pad(d.getDate(),2); }
 
   function econ(retail, cost){
-    retail = Math.max(0, Math.round(Number(retail)||0));
-    cost   = Math.max(0, Math.round(Number(cost)||0));
-    if(cost > retail) cost = retail;
-    var margin = retail - cost;
-    var hq = Math.round(margin*SHARE.hq);
-    var hub = Math.round(margin*SHARE.hub);
-    var seller = margin - hq - hub;          // 반올림 오차를 셀러 몫에서 흡수해 합이 정확히 맞게
-    return { retail:retail, cost:cost, margin:margin, marginRate: retail? margin/retail : 0,
-             hq:hq, hub:hub, seller:seller, wholesale: retail - seller };
+    var R = Math.max(0, Math.round(Number(retail)||0));
+    var C = Math.max(0, Math.round(Number(cost)||0));
+    if(C > R) C = R;
+    var wholesale = Math.round(R * SHARE.supply);      // 셀러 공급가 = 기준가 90%
+    var hub = Math.round(R * SHARE.hub);               // 지사(거점) 몫 = 기준가 10%
+    var seller = R - wholesale;                        // 셀러 기본 마진 = 기준가 10%
+    var hq = wholesale - hub - C;                      // 본사 몫 = 나머지
+    var overCost = R > 0 && (C * 10 > R * 7);          // 공급원가 > 기준가의 70%
+    return { retail:R, cost:C, wholesale:wholesale, hub:hub, seller:seller, hq:hq,
+             overCost:overCost, costRate: R ? C/R : 0,
+             marginRate: R ? Math.max(0, R - C)/R : 0 };
   }
 
   /* ---------------- storage (v1.1: 레코드 단위) ---------------- */
@@ -944,58 +968,60 @@
     return did;
   }
 
-  /* ---------------- seed : 확정 초기 상품 7종 (v1.1.4) ---------------- */
-  var CATALOG_REV = 2;
+  /* ---------------- seed : 확정 초기 상품 7종 (v1.1.5) ----------------
+     기준 단가(사진 속 단가) = 기존 표시 가격, 초기 공급원가 = 기준가의 70% */
+  var CATALOG_REV = 3;
+  var SEED_PREV_COST = { q1:4450, q2:6450, q3:4950, q4:2950, q5:3450, q6:3950, q7:2500 };   // v1.1.4까지의 기본 원가(기준가 50%)
   var DG_PICKUP = '광주 남구 거점에서 직접 픽업 (당일 저녁 수령 가능) · 택배 원하시면 말씀해 주세요';
   function seedProducts(){
     var L = [
-      { id:'q1', name:'하루틴 리포좀 멀티비타민 데일리 (30정)', cat:'건강기능식품', retail:8900, cost:4450,
+      { id:'q1', name:'하루틴 리포좀 멀티비타민 데일리 (30정)', cat:'건강기능식품', retail:8900, cost:6230,
         spec:'30정 1통 · 한 달분',
         hook1:'하루 한 알로 끝내는 리포좀 멀티비타민입니다.',
         hook2:'알약이 커서 부담되셨던 분들, 흡수 잘 되는 리포좀으로 바꿔 보세요.',
         term:'이번 주 20통 준비', bundle:'',
         chat:'"비타민 1통 오늘 픽업"이라고 채팅 주시면 시간 맞춰 두겠습니다.',
         tags:'#광주남구 #백운동 #멀티비타민 #리포좀비타민' },
-      { id:'q2', name:'NH농협 엑스트라버진 올리브오일 캡슐 (72캡슐)', cat:'건강기능식품', retail:12900, cost:6450,
+      { id:'q2', name:'NH농협 엑스트라버진 올리브오일 캡슐 (72캡슐)', cat:'건강기능식품', retail:12900, cost:9030,
         spec:'72캡슐 1통 · 두 달분',
         hook1:'요리 안 해도 오일 챙기는 방법, 엑스트라버진 올리브오일 캡슐입니다.',
         hook2:'한 통에 72캡슐이라 하루 한 알씩 두 달 넘게 드실 수 있어요.',
         term:'이번 주 15통 준비', bundle:'',
         chat:'"올리브오일 캡슐 1통"이라고 채팅 주시면 준비해 두겠습니다.',
         tags:'#광주남구 #백운동 #올리브오일 #엑스트라버진' },
-      { id:'q3', name:'메가 콘드로이친 1200 상어연골 (3개월분)', cat:'건강기능식품', retail:9900, cost:4950,
+      { id:'q3', name:'메가 콘드로이친 1200 상어연골 (3개월분)', cat:'건강기능식품', retail:9900, cost:6930,
         spec:'3개월분 1병',
         hook1:'관절 걱정되는 부모님 선물로 많이 찾으시는 콘드로이친입니다.',
         hook2:'3개월분이라 한 번 받아 두시면 드시기가 편해요.',
         term:'이번 주 15병 준비', bundle:'',
         chat:'"콘드로이친 1병"이라고 채팅 주시면 준비해 두겠습니다.',
         tags:'#광주남구 #백운동 #콘드로이친 #관절건강' },
-      { id:'q4', name:'제로바이브 알파시클로덱스트린', cat:'건강기능식품', retail:5900, cost:2950,
+      { id:'q4', name:'제로바이브 알파시클로덱스트린', cat:'건강기능식품', retail:5900, cost:4130,
         spec:'1박스 · 낱개 포장',
         hook1:'식후가 늘 신경 쓰이시는 분들이 찾는 알파시클로덱스트린이에요.',
         hook2:'한 포씩 낱개 포장이라 들고 다니며 챙기기 편합니다.',
-        term:'이번 주 30박스 준비', bundle:'2박스 묶으면 11,800원입니다 (정가 그대로).',
+        term:'이번 주 30박스 준비', bundle:'2박스 묶으면 11,800원입니다.',
         chat:'"제로바이브 2박스"라고 채팅 주시면 두 개 같이 챙겨 두겠습니다.',
         tags:'#광주남구 #백운동 #알파시클로덱스트린 #식후관리' },
-      { id:'q5', name:'차스코 헴프 대마종자유 (1+1)', cat:'건강기능식품', retail:6900, cost:3450,
+      { id:'q5', name:'차스코 헴프 대마종자유 (1+1)', cat:'건강기능식품', retail:6900, cost:4830,
         spec:'1+1 · 2병',
         hook1:'하나 사면 하나 더, 헴프 대마종자유 1+1입니다.',
         hook2:'오메가 3·6·9를 한 번에 챙기시려는 분들께 잘 맞습니다.',
         term:'이번 주 20세트 준비', bundle:'',
         chat:'"헴프오일 1+1 한 세트"라고 채팅 주시면 준비해 두겠습니다.',
         tags:'#광주남구 #백운동 #헴프오일 #대마종자유' },
-      { id:'q6', name:'산양유 초유 멀티비타민 유산균', cat:'건강기능식품', retail:7900, cost:3950,
+      { id:'q6', name:'산양유 초유 멀티비타민 유산균', cat:'건강기능식품', retail:7900, cost:5530,
         spec:'1통 · 1일 1포',
         hook1:'산양유 초유에 비타민과 유산균까지 같이 담은 제품입니다.',
         hook2:'속이 예민해서 잘 못 드시던 분들도 많이 찾으세요.',
         term:'이번 주 20통 준비', bundle:'',
         chat:'"산양유 유산균 1통"이라고 채팅 주시면 준비해 두겠습니다.',
         tags:'#광주남구 #백운동 #산양유 #초유유산균' },
-      { id:'q7', name:'생유산균 프로메디칸 (NH 생유산균)', cat:'건강기능식품', retail:5000, cost:2500,
+      { id:'q7', name:'생유산균 프로메디칸 (NH 생유산균)', cat:'건강기능식품', retail:5000, cost:3500,
         spec:'1통 · 1일 1포 · 한 달분',
         hook1:'장이 불편하실 때 챙기기 좋은 생유산균입니다.',
         hook2:'한 통에 한 달분, 부담 없는 가격으로 올렸어요.',
-        term:'이번 주 40통 준비', bundle:'2통 10,000원 / 3통 15,000원 (정가 그대로, 묶어 드립니다).',
+        term:'이번 주 40통 준비', bundle:'2통 10,000원 / 3통 15,000원 (묶어 드립니다).',
         chat:'"생유산균 3통"이라고 채팅 주시면 묶어서 준비해 두겠습니다.',
         tags:'#광주남구 #백운동 #생유산균 #프로바이오틱스' }
     ];
@@ -1040,8 +1066,9 @@
   }
   rebuildFromMaps();
 
-  // 카탈로그를 확정 초기 상품 7종 기준으로 맞춥니다 (v1.1.4)
+  // 카탈로그를 확정 초기 상품 7종 기준으로 맞춥니다 (v1.1.5)
   // · 이전 버전의 예시 상품·예시 발주만 정리하고, 본사가 직접 등록한 상품은 그대로 둡니다.
+  // · 초기 7종의 기본 원가가 이전 기본값(기준가 50%) 그대로인 경우에만 70% 기준 기본값으로 올립니다.
   if(meta.catalogRev !== CATALOG_REV){
     Object.keys(productsMap).forEach(function(uid){
       var p = productsMap[uid];
@@ -1054,7 +1081,14 @@
     var seedP = seedProducts();
     Object.keys(seedP).forEach(function(id){
       var cur = productsMap[id];
-      if(cur && !cur.deleted) return;
+      if(cur && !cur.deleted){
+        if(cur.cost === SEED_PREV_COST[id] && cur.retail === seedP[id].retail){
+          var up = Object.assign({}, cur);
+          up.cost = seedP[id].cost;
+          saveProductRec(up);
+        }
+        return;
+      }
       var p = Object.assign({}, seedP[id]); p.uid = p.id = id; saveProductRec(p);
     });
     meta.catalogRev = CATALOG_REV; saveMeta();
@@ -1071,6 +1105,19 @@
   })();
   var filter = '전체';
   var activeTab = sessionStorage.getItem('rdp.tab') || 'order';
+
+  /* 셀러 최종 판매가 시뮬레이터 — 상품별 희망 판매가(이 기기 세션에만 보관, 기본값 = 참고 기준가) */
+  var SIM_KEY = 'rdp.sim.v1';
+  var simPrices = (function(){
+    var o = readJSON(sessionStorage, SIM_KEY);
+    return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+  })();
+  function simPriceOf(p){
+    var v = simPrices[p.id];
+    if(v === undefined || v === null || v === '' || !isFinite(Number(v))) return p.retail;
+    return Math.max(0, Math.round(Number(v)));
+  }
+  function persistSim(){ try{ sessionStorage.setItem(SIM_KEY, JSON.stringify(simPrices)); }catch(e){} }
 
   settings.calc.retail = clamp(Math.round(settings.calc.retail)||BASE.retail, 1000, 100000000);
   settings.calc.cost   = clamp(Math.round(settings.calc.cost)||0, 0, settings.calc.retail-1000);
@@ -1657,8 +1704,8 @@
     return '<span class="seg seg-cost" style="flex:'+Math.max(e.retail - e.seller,0)+' 0 0"></span>'
          + '<span class="seg seg-seller" style="flex:'+Math.max(e.seller,0)+' 0 0"></span>';
   }
-  var LEDE_LOCKED = '정가에서 공급원가를 뺀 마진을 <b>본사·거점·셀러</b>가 나눕니다. 하위 추천 수당은 0원인 단층 구조이고, 셀러는 <b>도매가로 먼저 결제</b>해 정가에 판매합니다. 배분율과 본사 정산은 <b>02 탭 본사 PIN</b>을 풀어야 보입니다.';
-  var LEDE_OPEN = '정가에서 공급원가를 뺀 <b>마진을 본사 40 : 거점 30 : 셀러 30</b>으로 나눕니다. 하위 추천 수당은 0원인 단층 구조이고, 셀러는 <b>도매가로 먼저 결제</b>해 정가에 판매합니다.';
+  var LEDE_LOCKED = '셀러는 <b>도매가(기준가의 90%)로 먼저 결제</b>하고 최종 판매가는 스스로 정해 팝니다. 기준가 그대로 팔면 10%가 기본 마진이고, 더 비싸게 팔면 초과분은 전액 셀러 수익입니다. 하위 추천 수당은 0원인 단층 구조입니다. 본사 정산은 <b>02 탭 PIN</b>을 풀어야 보입니다.';
+  var LEDE_OPEN = '기준 단가(사진 속 단가)의 <b>10%는 지사(거점)</b>, <b>10%는 셀러 기본 마진</b>(공급가 = 기준가 90%)이고, <b>나머지는 본사 몫</b>입니다. 본사 몫 = 셀러 공급가 − 지사 몫 − 공급원가(기준가 70% 이하)이고, 그 안을 <b>김강현 60 : 홍영성 40</b> 공동 수익 풀로 나눕니다. 셀러는 최종 판매가를 자율 책정합니다.';
   function renderHeader(){
     var e = econ(BASE.retail, BASE.cost), on = hqUnlocked();
     var lede = $('#hdrLede'), ribbon = $('#hdrRibbon'), legend = $('#hdrLegend'), fm = $('#footModel');
@@ -1667,28 +1714,34 @@
       ribbon.hidden = !on;
       ribbon.innerHTML = on ? segsHTML(e) : '';
       ribbon.setAttribute('aria-label', on
-        ? '정가 10만 원 기준 — 원가 '+won(e.cost)+'원, 본사 '+won(e.hq)+'원(공동 풀), 거점 '+won(e.hub)+'원, 셀러 '+won(e.seller)+'원'
+        ? '기준가 10만 원 기준 — 공급원가 '+won(e.cost)+'원, 본사 몫 '+won(e.hq)+'원, 지사 '+won(e.hub)+'원, 셀러 기본 마진 '+won(e.seller)+'원'
         : '수익 배분 구성 비공개 (본사 PIN 잠금)');
     }
     if(legend){
       legend.hidden = !on;
       legend.innerHTML = on ? [
-        ['seg-cost','공급원가', e.cost, '50%'],
-        ['seg-hq','본사 공동 풀', e.hq, '20%'],
-        ['seg-hub','거점 용역', e.hub, '15%'],
-        ['seg-seller','셀러 마진', e.seller, '15%']
+        ['seg-cost','공급원가', e.cost],
+        ['seg-hq','본사 몫', e.hq],
+        ['seg-hub','지사 몫', e.hub],
+        ['seg-seller','셀러 기본 마진', e.seller]
       ].map(function(x){
-        return '<li><i class="'+x[0]+'"></i>'+x[1]+' <b class="num" style="color:var(--ink-2);font-family:var(--mono)">'+won(x[2])+'원</b> <span style="opacity:.75">'+x[3]+'</span></li>';
+        return '<li><i class="'+x[0]+'"></i>'+x[1]+' <b class="num" style="color:var(--ink-2);font-family:var(--mono)">'+won(x[2])+'원</b> <span style="opacity:.75">'+pctS(x[2], e.retail)+'</span></li>';
       }).join('') : '';
     }
-    if(fm) fm.textContent = on ? ' & 20:15:15 정산' : '';
+    if(fm) fm.textContent = on ? ' & 기준가 10% 지사 · 10% 셀러 · 나머지 본사' : '';
   }
 
   /* =========================================================
      panel 1 — products
      ========================================================= */
+  function simOutHTML(e, price){
+    var profit = Math.round(Number(price)||0) - e.wholesale;
+    var rate = price > 0 ? (profit / price * 100) : 0;
+    return '예상 순수익 <b'+(profit<0?' class="neg"':'')+'>'+(profit>0?'+':'')+won(profit)+'원</b> <span>(판매가의 '+rate.toFixed(1)+'%)</span>';
+  }
   function productCard(p){
     var e = econ(p.retail, p.cost), on = hqUnlocked();
+    var sp = simPriceOf(p);
     return '<article class="pcard">'
       + '<div class="pcard-head"><div class="tagrow">'
       + (p.sample ? '<span class="tag tag-sample">샘플</span>' : '')
@@ -1697,15 +1750,20 @@
       + '</div></div>'
       + '<h3 class="pname">'+esc(p.name)+'</h3>'
       + (p.spec ? '<p class="pspec">'+esc(p.spec)+'</p>' : '')
-      + '<div class="ribbon" role="img" aria-label="'+(on?'정가 대비 구성':'도매가 대비 셀러 마진')+'">'+cardRibbon(e)+'</div>'
+      + '<div class="ribbon" role="img" aria-label="'+(on?'기준가 대비 구성':'내 공급가 대비 예상 마진')+'">'+cardRibbon(e)+'</div>'
       + '<dl class="numbers">'
-      +   '<div><dt>정가 <span>준수</span></dt><dd class="num">'+won(e.retail)+'원</dd></div>'
-      +   '<div><dt>도매 선결제가</dt><dd class="num key">'+won(e.wholesale)+'원</dd></div>'
-      +   '<div><dt>셀러 수익 / 건</dt><dd class="num gain">'+won(e.seller)+'원</dd></div>'
+      +   '<div><dt>참고 기준가 <span>매장가</span></dt><dd class="num">'+won(e.retail)+'원</dd></div>'
+      +   '<div><dt>내 공급가 <span>기준가 90%</span></dt><dd class="num key">'+won(e.wholesale)+'원</dd></div>'
+      +   '<div><dt>기본 마진 <span>10%</span></dt><dd class="num gain">'+won(e.seller)+'원</dd></div>'
       +   (on
-            ? '<div><dt>본사 / 거점</dt><dd class="num" style="font-size:12.5px;color:var(--muted)">'+won(e.hq)+' / '+won(e.hub)+'</dd></div>'
-            : '<div><dt>거점 용역 / 건</dt><dd class="num" style="font-size:12.5px;color:var(--muted)">'+won(e.hub)+'원</dd></div>')
+            ? '<div><dt>지사 / 본사</dt><dd class="num" style="font-size:12.5px;color:var(--muted)">'+won(e.hub)+' / '+won(e.hq)+'</dd></div>'
+            : '')
       + '</dl>'
+      + '<div class="simbox">'
+      +   '<div class="simtop"><label for="sim-'+p.id+'">내 판매가 <small>최종 판매가 자율</small></label>'
+      +     '<div class="simctl"><input id="sim-'+p.id+'" type="number" inputmode="numeric" min="0" step="100" value="'+sp+'" data-sim="'+p.id+'" aria-label="'+esc(p.name)+' 내 판매가"><span>원</span></div></div>'
+      +   '<div class="simout" id="simout-'+p.id+'">'+simOutHTML(e, sp)+'</div>'
+      + '</div>'
       + '<div class="pcard-acts">'
       +   '<button class="btn primary sm" data-act="add" data-pid="'+p.id+'">발주 담기</button>'
       +   '<button class="btn ghost sm" data-act="danggeun" data-pid="'+p.id+'">당근 문구</button>'
@@ -1731,7 +1789,7 @@
     var e = econ(p.retail, p.cost);
     return '<div class="hqrow">'
       + '<div class="hqmain"><b>'+esc(p.name)+'</b><span>'+esc(p.hub)+' · '+esc(p.cat)+(p.sample?' · 샘플':'')+'</span></div>'
-      + '<div class="hqnum"><span>정가 '+won(e.retail)+'</span><span>원가 '+won(e.cost)+'</span><span>도매 '+won(e.wholesale)+'</span></div>'
+      + '<div class="hqnum"><span>기준 '+won(e.retail)+'</span><span>공급원가 '+won(e.cost)+' ('+pctS(e.cost, e.retail)+')</span><span>지사 '+won(e.hub)+'</span><span>공급가 '+won(e.wholesale)+'</span><span>본사 '+won(e.hq)+(e.overCost?' ⚠':'' )+'</span></div>'
       + '<div class="hqacts">'
       +   '<button class="btn ghost sm" data-act="edit" data-pid="'+p.id+'">수정</button>'
       +   '<button class="btn ghost sm" data-act="delproduct" data-pid="'+p.id+'">삭제</button>'
@@ -1763,7 +1821,7 @@
     openSheet(
       '<button class="iconbtn closeX" data-act="closesheet" aria-label="닫기">'+ICON.close+'</button>'
       + '<h3 id="sheetTitle">본사 PIN</h3>'
-      + '<p class="lead">상품 등록과 <b>본사 전용 정산(공동 수익 풀·배분율)</b>을 여는 <b>본사(김 대표)</b> 전용 잠금입니다. PIN 4자리를 넣으세요.</p>'
+      + '<p class="lead">상품 등록과 <b>본사 전용 정산</b>을 여는 <b>본사(김 대표)</b> 전용 잠금입니다. PIN 4자리를 넣으세요.</p>'
       + '<div class="field" style="margin-top:12px"><label for="hqPinInput">PIN 4자리</label>'
       + '<input class="input pininput" id="hqPinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••" aria-label="본사 PIN 4자리"></div>'
       + '<p class="err" id="hqPinErr"></p>'
@@ -1818,17 +1876,17 @@
     var chip = $('#hqSettleChip'), on = hqUnlocked();
     if(chip){ chip.textContent = on ? '🔓 본사 모드' : '🔒 잠김'; chip.className = 'lockchip' + (on ? ' on' : ''); }
     if(!on){
-      box.innerHTML = '<p class="dnote" style="margin-top:0">공동 수익 풀과 <b>파트너별 배분율</b>, 본사 몫은 <b>본사 전용</b>입니다. 잠금 상태에서는 이 기기 화면에 표시하지 않습니다.</p>'
+      box.innerHTML = '<p class="dnote" style="margin-top:0">이 영역은 <b>본사 전용</b>입니다. 잠금 상태에서는 이 기기 화면에 표시하지 않습니다. 상품·정산에 대한 내부 정보는 PIN을 풀어야 보입니다.</p>'
         + '<div class="actsrow"><button class="btn dark" data-act="hqunlock">🔒 PIN 입력하고 열기</button></div>'
-        + '<p class="dnote">거점·셀러에게는 아래 기본 정산(총 거래액·셀러 선결제 수금·거점 용역비·셀러 마진)만 보입니다. 한 번 열면 이 기기에서는 계속 열려 있으니, 다 쓰면 <b>잠그기</b>를 누르세요.</p>';
+        + '<p class="dnote">셀러·거점 화면에는 기본 정산(총 거래액·셀러 선결제 수금·셀러 기본 마진)만 보입니다. 한 번 열면 이 기기에서는 계속 열려 있으니, 다 쓰면 <b>잠그기</b>를 누르세요.</p>';
       return;
     }
     var unitHq = econ(BASE.retail, BASE.cost).hq;
     box.innerHTML =
         '<div class="splitlist" style="border-top:0;margin-top:0">'
-      +   '<div class="srow"><div class="lab"><i class="seg-hq"></i><div>본사 공동 풀<small>고정비 차감 전 · 확정 '+st.c.count+'건</small></div></div><div class="amt">'+won(st.poolPre)+'원</div></div>'
+      +   '<div class="srow"><div class="lab"><i class="seg-hq"></i><div>본사 몫 합계<small>셀러 공급가 − 지사 몫 − 공급원가 · 고정비 차감 전 · 확정 '+st.c.count+'건</small></div></div><div class="amt">'+won(st.poolPre)+'원</div></div>'
       +   '<div class="srow"><div class="lab"><i class="seg-cost"></i><div>월 고정비<small>거점 운영·셀러 교육·기타</small></div></div><div class="amt">−'+won(st.fixed)+'원</div></div>'
-      +   '<div class="srow total"><div class="lab"><div>공동 수익 풀<small>고정비 차감 후</small></div></div><div class="amt" style="color:'+(st.pool<0?'var(--danger)':'var(--emerald)')+'">'+won(st.pool)+'원</div></div>'
+      +   '<div class="srow total"><div class="lab"><div>공동 수익 풀<small>본사 몫 − 고정비 · 김강현 60 : 홍영성 40</small></div></div><div class="amt" style="color:'+(st.pool<0?'var(--danger)':'var(--emerald)')+'">'+won(st.pool)+'원</div></div>'
       + '</div>'
       + '<div class="cmp" style="margin-top:12px">'
       +   '<div class="phase"><div class="ph"><h4>김강현 60%</h4><span class="tagline">'+(st.pool>=0?'정산 예정':'고정비 미충족')+'</span></div><div class="big num" style="font-family:var(--mono);font-size:20px;font-weight:800;letter-spacing:-.03em;color:'+(st.pool<0?'var(--danger)':'var(--ink)')+'">'+won(st.kim)+'<span style="font-size:12px">원</span></div></div>'
@@ -1848,7 +1906,7 @@
      panel 1 — cart
      ========================================================= */
   function cartTotals(){
-    var t = { qty:0, retail:0, wholesale:0, hq:0, hub:0, seller:0 };
+    var t = { qty:0, retail:0, wholesale:0, hq:0, hub:0, seller:0, sim:0 };
     cart.forEach(function(li){
       var p = products[li.pid]; if(!p) return;
       var e = econ(p.retail, p.cost);
@@ -1858,6 +1916,7 @@
       t.hq += e.hq * li.qty;
       t.hub += e.hub * li.qty;
       t.seller += e.seller * li.qty;
+      t.sim += (simPriceOf(p) - e.wholesale) * li.qty;
     });
     return t;
   }
@@ -1872,6 +1931,12 @@
     var stored = (settings.seq && settings.seq[prefix]) || 0;
     return { prefix:prefix, seq:Math.max(maxExisting, stored)+1, no:prefix+pad(Math.max(maxExisting, stored)+1,3) };
   }
+  function cartTotalsHTML(t){
+    return '<div class="trow"><span>참고 기준가 합계 (매장가 기준)</span><b>'+won(t.retail)+'원</b></div>'
+      + '<div class="trow gain"><span>기준가 판매 시 기본 마진 (10%)</span><b>'+won(t.seller)+'원</b></div>'
+      + (t.sim !== t.seller ? '<div class="trow gain"><span>내 판매가 기준 예상 순수익 <span style="font-size:10.5px;opacity:.8">(기본 대비 '+(t.sim>=t.seller?'+':'')+won(t.sim-t.seller)+')</span></span><b>'+won(t.sim)+'원</b></div>' : '')
+      + '<div class="trow big"><span>도매 선결제액 (기준가 90%)</span><b>'+won(t.wholesale)+'원</b></div>';
+  }
   function renderCart(){
     var body = $('#cartBody'), t = cartTotals();
     if(!cart.length){
@@ -1884,13 +1949,13 @@
         var p = products[li.pid]; if(!p) return '';
         var e = econ(p.retail, p.cost);
         return '<div class="cline" data-pid="'+p.id+'">'
-          + '<div class="cname"><b>'+esc(p.name)+'</b><span class="cunit">정가 '+won(e.retail)+' · 도매 '+won(e.wholesale)+'</span></div>'
+          + '<div class="cname"><b>'+esc(p.name)+'</b><span class="cunit">참고가 '+won(e.retail)+' · 내 공급가 '+won(e.wholesale)+'</span></div>'
           + '<div class="qty">'
           +   '<button data-act="qminus" data-pid="'+p.id+'" aria-label="수량 줄이기">−</button>'
           +   '<input class="qin" type="number" inputmode="numeric" min="1" max="999" value="'+li.qty+'" data-act="qty" data-pid="'+p.id+'" aria-label="'+esc(p.name)+' 수량">'
           +   '<button data-act="qplus" data-pid="'+p.id+'" aria-label="수량 늘리기">+</button>'
           + '</div>'
-          + '<div class="csum"><b>'+won(e.wholesale*li.qty)+'</b><span>+'+won(e.seller*li.qty)+' 수익</span></div>'
+          + '<div class="csum"><b>'+won(e.wholesale*li.qty)+'</b><span>+'+won(e.seller*li.qty)+' 기본 마진</span></div>'
           + '<button class="xbtn" data-act="cremove" data-pid="'+p.id+'" aria-label="'+esc(p.name)+' 빼기">✕</button>'
           + '</div>';
       }).join('') + '</div>';
@@ -1915,10 +1980,7 @@
         + '<p class="dnote">입금자명에 발주번호 뒤 3자리를 붙이면 입금 매칭이 됩니다. 입금 확인 후 정산 탭에서 상태를 올려 주세요.</p>';
 
       $('#cartTotals').hidden = false;
-      $('#cartTotals').innerHTML = '<div class="trow"><span>정가 합계 (소비자 판매 기준)</span><b>'+won(t.retail)+'원</b></div>'
-        + '<div class="trow"><span>거점 용역비'+(hqUnlocked()?' (마진의 30%)':'')+'</span><b>'+won(t.hub)+'원</b></div>'
-        + '<div class="trow gain"><span>셀러 예상 수익'+(hqUnlocked()?' (마진의 30%)':'')+'</span><b>'+won(t.seller)+'원</b></div>'
-        + '<div class="trow big"><span>도매 선결제액</span><b>'+won(t.wholesale)+'원</b></div>';
+      $('#cartTotals').innerHTML = cartTotalsHTML(t);
       $('#cartAction').hidden = false;
       $('#cartCount').textContent = cart.length + '종 · ' + t.qty + '건';
       $('#cartClear').style.visibility = 'visible';
@@ -1958,8 +2020,8 @@
     var c = agg(conf), p = agg(pend);
     var fixed = settings.calc.fixed;
     var pool = c.hq - fixed;
-    var unitHq = econ(BASE.retail, BASE.cost).hq;      // 기준 1건 본사 몫 20,000
-    var bep = fixed > 0 ? Math.ceil(fixed / unitHq) : 0;
+    var unitHq = econ(BASE.retail, BASE.cost).hq;      // 기준 예시 1건 본사 몫(기준가 10만·원가 5만 → 30,000)
+    var bep = (fixed > 0 && unitHq > 0) ? Math.ceil(fixed / unitHq) : 0;
     return { c:c, p:p, fixed:fixed, poolPre:c.hq, pool:pool, kim:pool*KIM, hong:pool*HONG, bep:bep };
   }
   function kpiHTML(k, v, s, cls, unit){
@@ -1972,19 +2034,21 @@
   function renderDash(){
     var st = stats(), c = st.c, p = st.p, on = hqUnlocked();
     renderHqProducts(); renderHqSettle(st);
-    var k = kpiHTML('총 거래액 <span style="opacity:.7">정가</span>', c.retail, '확정 '+c.count+'건 · '+c.units+'개', '', '원')
+    var k = kpiHTML('총 거래액 <span style="opacity:.7">기준가</span>', c.retail, '확정 '+c.count+'건 · '+c.units+'개', '', '원')
       + kpiHTML('셀러 선결제 수금', c.wholesale, '입금확인 + 출고완료', 'dark', '원');
     if(on){
-      k += kpiHTML('본사 공동 풀 <span style="opacity:.7">고정비 전</span>', st.poolPre, '건당 본사 몫 합계', '', '원')
+      k += kpiHTML('본사 몫 합계 <span style="opacity:.7">고정비 전</span>', st.poolPre, '셀러 공급가 − 지사 몫 − 공급원가', '', '원')
         + kpiHTML('공동 수익 풀 <span style="opacity:.7">고정비 후</span>', st.pool, '월 고정비 '+won(st.fixed)+'원 차감', 'emerald', '원')
         + kpiHTML('김강현 60%', st.kim, '공동 풀 × 60%', '', '원')
-        + kpiHTML('홍영성 40%', st.hong, '공동 풀 × 40%', '', '원');
+        + kpiHTML('홍영성 40%', st.hong, '공동 풀 × 40%', '', '원')
+        + kpiHTML('지사(거점) 몫 <span style="opacity:.7">기준가 10%</span>', c.hub, '전시·보관·픽업·검수', '', '원');
+    } else {
+      k += kpiHTML('셀러 기본 마진 합계 <span style="opacity:.7">기준가 10%</span>', c.seller, '기준가 판매 시', '', '원');
     }
-    k += kpiHTML('거점 용역비'+(on?' <span style="opacity:.7">마진 30%</span>':''), c.hub, '전시·보관·픽업·검수', '', '원');
     $('#kpis').innerHTML = k;
 
     $('#miniband').innerHTML =
-        '<div>셀러 마진 합계 <b>'+won(c.seller)+'원</b></div>'
+        '<div>셀러 기본 마진 합계 <b>'+won(c.seller)+'원</b></div>'
       + '<div>입금대기 미수 <b>'+won(p.wholesale)+'원</b> <span style="opacity:.8">('+p.count+'건)</span></div>'
       + (on
           ? '<div>손익분기 <b>'+won(st.bep)+'건</b> <span style="opacity:.8">/ 확정 '+c.units+'건</span></div>'
@@ -2037,8 +2101,9 @@
         }).join('')+'</ul></div>'
       + '<div class="ofoot"><div class="omoney">'
       +   '<div>도매 결제<b>'+won(ot.wholesale)+'원</b></div>'
-      +   (hqUnlocked() ? '<div>본사 몫<b>'+won(ot.hq)+'원</b></div>' : '<div>셀러 마진<b>'+won(ot.seller)+'원</b></div>')
-      +   '<div>거점 용역<b>'+won(ot.hub)+'원</b></div>'
+      +   (hqUnlocked()
+            ? '<div>본사 몫<b>'+won(ot.hq)+'원</b></div><div>지사 몫<b>'+won(ot.hub)+'원</b></div>'
+            : '<div>셀러 기본 마진<b>'+won(ot.seller)+'원</b></div>')
       + '</div><div class="oact">'+buttons+'</div></div>'
       + (mline.length ? '<div class="histline">'+mline.join(' · ')+'</div>' : '')
       + '</article>';
@@ -2055,7 +2120,7 @@
   }
   function downloadCSV(){
     if(!orders.length){ toast('내려받을 발주가 없습니다'); return; }
-    var head = ['발주번호','접수일시','셀러','거점','상태','상품','수량','정가','도매단가','정가합계','도매결제액','본사몫','거점용역비','셀러마진'];
+    var head = ['발주번호','접수일시','셀러','거점','상태','상품','수량','참고기준가','셀러공급가','기준가합계','도매결제액','본사몫','지사몫','셀러기본마진'];
     var rows = [head];
     orders.slice().sort(function(a,b){ return (a.createdAt||'').localeCompare(b.createdAt||''); }).forEach(function(o){
       o.lines.forEach(function(l){
@@ -2067,7 +2132,7 @@
     var c = agg(conf);
     rows.push([]);
     rows.push(['합계(입금확인+출고완료)','','','','',''+conf.length+'건 / '+c.units+'개','', '', '', c.retail, c.wholesale, c.hq, c.hub, c.seller]);
-    rows.push(['본사 공동 풀(고정비 전)','','','','','','','','',c.hq,'','','','']);
+    rows.push(['본사 몫 합계(고정비 전)','','','','','','','','',c.hq,'','','','']);
     rows.push(['월 고정비','','','','','','','','',-settings.calc.fixed,'','','','']);
     var pool = c.hq - settings.calc.fixed;
     rows.push(['공동 수익 풀(고정비 후)','','','','','','','','',pool,'','','','']);
@@ -2091,9 +2156,9 @@
     if(main) main.hidden = !on;
     if(lock) lock.hidden = on;
     if(lockBox && !on){
-      lockBox.innerHTML = '<p class="dnote" style="margin-top:0">마진 계산기는 <b>본사 전용</b>입니다. 수익 배분율과 파트너별 배분, 월 고정비·손익분기가 들어 있어 잠금 상태에서는 표시하지 않습니다.</p>'
+      lockBox.innerHTML = '<p class="dnote" style="margin-top:0">마진 계산기는 <b>본사 전용</b>입니다. 내부 정산과 월 고정비·손익분기가 들어 있어 잠금 상태에서는 표시하지 않습니다.</p>'
         + '<div class="actsrow"><button class="btn dark" data-act="hqunlock">🔒 PIN 입력하고 열기</button></div>'
-        + '<p class="dnote">셀러·거점은 01 탭에서 상품별 <b>도매가·셀러 수익</b>을, 02 탭에서 <b>거래액·거점 용역비</b>를 확인하면 됩니다.</p>';
+        + '<p class="dnote">셀러·거점은 01 탭에서 상품별 <b>내 공급가·기본 마진</b>을, 02 탭에서 <b>거래액·셀러 선결제 수금</b>을 확인하면 됩니다.</p>';
     }
     if(!on) return;
     var c = settings.calc, e = econ(c.retail, c.cost);
@@ -2108,21 +2173,23 @@
     var pgFee = Math.round(c.retail*BASE.pg);
     var opsFee = safeFee - pgFee;
 
-    $('#unitLabel').textContent = '정가 '+won(c.retail)+'원 기준';
+    $('#unitLabel').textContent = '참고 기준가 '+won(c.retail)+'원 기준';
+    var hqNeg = e.hq < 0;
     $('#unitOut').innerHTML =
-        '<div class="unithead"><div><div class="lbl">총 마진 (마진율 '+pctS(e.margin, e.retail)+')</div>'
-      + '<div class="big">'+won(e.margin)+'<span style="font-size:14px;font-weight:700">원</span></div></div>'
-      + '<div style="text-align:right"><div class="lbl">도매 선결제가</div><div class="big" style="color:var(--emerald)">'+won(e.wholesale)+'<span style="font-size:14px;font-weight:700">원</span></div></div></div>'
-      + '<div class="ribbon" style="margin-top:12px" role="img" aria-label="정가 대비 구성">'+segsHTML(e)+'</div>'
+        '<div class="unithead"><div><div class="lbl">본사 몫 (공급가 − 지사 − 공급원가 · 기준가의 '+pctS(e.hq, e.retail)+')</div>'
+      + '<div class="big"'+(hqNeg?' style="color:var(--danger)"':'')+'>'+won(e.hq)+'<span style="font-size:14px;font-weight:700">원</span></div></div>'
+      + '<div style="text-align:right"><div class="lbl">셀러 공급가 (기준가 90%)</div><div class="big" style="color:var(--emerald)">'+won(e.wholesale)+'<span style="font-size:14px;font-weight:700">원</span></div></div></div>'
+      + '<div class="ribbon" style="margin-top:12px" role="img" aria-label="기준가 대비 구성">'+segsHTML(e)+'</div>'
       + '<div class="splitlist">'
-      +   '<div class="srow"><div class="lab"><i class="seg-hq"></i><div>본사 공동 풀<small>마진 40% · 김 60 : 홍 40</small></div></div><div class="amt">'+won(e.hq)+'원</div></div>'
+      +   '<div class="srow"><div class="lab"><i class="seg-hq"></i><div>본사 몫 (나머지)<small>공급가 − 지사 몫 − 공급원가 · 김 60 : 홍 40</small></div></div><div class="amt">'+won(e.hq)+'원</div></div>'
       +   '<div class="srow" style="opacity:.9"><div class="lab" style="padding-left:15px"><div>ㄴ 김강현 60% / 홍영성 40%<small>1건 기준 정산</small></div></div><div class="amt" style="font-size:12.5px">'+won(e.hq*KIM)+' / '+won(e.hq*HONG)+'원</div></div>'
-      +   '<div class="srow"><div class="lab"><i class="seg-hub"></i><div>지역 거점 용역비<small>마진 30% · 전시·보관·픽업·검수</small></div></div><div class="amt">'+won(e.hub)+'원</div></div>'
-      +   '<div class="srow"><div class="lab"><i class="seg-seller"></i><div>판매 셀러 마진<small>마진 30% · 하위 추천 수당 0원</small></div></div><div class="amt">'+won(e.seller)+'원</div></div>'
-      +   '<div class="srow total"><div class="lab"><i style="background:var(--seg-cost)"></i><div>파트너 공급원가</div></div><div class="amt" style="color:var(--ink)">'+won(e.cost)+'원</div></div>'
+      +   '<div class="srow"><div class="lab"><i class="seg-hub"></i><div>지사(거점) 몫<small>기준가 10% · 전시·보관·픽업·검수</small></div></div><div class="amt">'+won(e.hub)+'원</div></div>'
+      +   '<div class="srow"><div class="lab"><i class="seg-seller"></i><div>셀러 기본 마진<small>기준가 10% (기준가 판매 시) · 초과분은 셀러 몫 · 하위 추천 수당 0원</small></div></div><div class="amt">'+won(e.seller)+'원</div></div>'
+      +   '<div class="srow total"><div class="lab"><i style="background:var(--seg-cost)"></i><div>공급원가 (매입원가)<small>기준가의 '+pctS(e.cost, e.retail)+'</small></div></div><div class="amt" style="color:var(--ink)">'+won(e.cost)+'원</div></div>'
       + '</div>'
+      + (e.overCost ? '<div class="warnbox"><b>⚠ 공급원가가 기준가의 70%를 넘습니다</b> — 70% 기준 '+won(Math.round(c.retail*0.7))+'원보다 '+won(c.cost - Math.round(c.retail*0.7))+'원 많습니다. 초과분만큼 본사 몫이 줄어듭니다.</div>' : '')
       + '<div class="subblock">'
-      +   '<div class="r"><span>2단계 소비자 결제액 (정가 + 안전결제 3%)</span><b>'+won(c.retail+safeFee)+'원</b></div>'
+      +   '<div class="r"><span>2단계 소비자 결제액 (기준가 + 안전결제 3%)</span><b>'+won(c.retail+safeFee)+'원</b></div>'
       +   '<div class="r"><span>PG 수수료 2.9%</span><b>'+won(pgFee)+'원</b></div>'
       +   '<div class="r"><span>운영 몫 0.1%</span><b>'+won(opsFee)+'원</b></div>'
       + '</div>';
@@ -2145,8 +2212,8 @@
       + '<div class="subblock">'
       +   '<div class="r"><span>손익분기</span><b>'+(isFinite(bep)? won(bep)+'건' : '—')+'</b></div>'
       +   '<div class="r"><span>BEP 대비</span><b>'+(isFinite(bep) ? (c.volume >= bep ? '+' + won(c.volume-bep) + '건 여유' : '-' + won(bep-c.volume) + '건 부족') : '—')+'</b></div>'
-      +   '<div class="r"><span>셀러 총 마진 (목표 물량)</span><b>'+won(e.seller*c.volume)+'원</b></div>'
-      +   '<div class="r"><span>거점 총 용역비 (목표 물량)</span><b>'+won(e.hub*c.volume)+'원</b></div>'
+      +   '<div class="r"><span>셀러 총 기본 마진 (목표 물량)</span><b>'+won(e.seller*c.volume)+'원</b></div>'
+      +   '<div class="r"><span>지사 총 몫 (목표 물량)</span><b>'+won(e.hub*c.volume)+'원</b></div>'
       + '</div>';
 
     // 차트
@@ -2185,7 +2252,7 @@
       + '<div><dt>1건 입금액</dt><dd>'+won(e.wholesale)+'원</dd></div>'
       + '<div><dt>수수료</dt><dd>없음 (계좌이체)</dd></div>'
       + '<div><dt>미수금 위험</dt><dd>없음</dd></div>'
-      + '<div><dt>셀러 수익</dt><dd>'+won(e.seller)+'원 / 건</dd></div>'
+      + '<div><dt>셀러 기본 마진</dt><dd>'+won(e.seller)+'원 / 건</dd></div>'
       + '<div><dt>필요 요건</dt><dd>계좌·세금계산서</dd></div>'
       + '</dl></div>'
       + '<div class="phase"><div class="ph"><h4>2단계 · 자체 몰 안전결제</h4><span class="tagline" style="color:var(--muted)">다음</span></div><dl>'
@@ -2193,7 +2260,7 @@
       + '<div><dt>1건 결제액</dt><dd>'+won(c.retail+safeFee)+'원</dd></div>'
       + '<div><dt>수수료</dt><dd>PG 2.9% + 운영 0.1%</dd></div>'
       + '<div><dt>미수금 위험</dt><dd>몰 에스크로 보관</dd></div>'
-      + '<div><dt>셀러 수익</dt><dd>'+won(e.seller)+'원 / 건</dd></div>'
+      + '<div><dt>셀러 기본 마진</dt><dd>'+won(e.seller)+'원 / 건</dd></div>'
       + '<div><dt>필요 요건</dt><dd>통신판매중개업 신고</dd></div>'
       + '</dl></div>';
   }
@@ -2203,12 +2270,12 @@
      ========================================================= */
   function openProductSheet(pid){
     var p = pid ? products[pid] : null;
-    var d = p || { name:'', cat:'', hub:HUBS[0], retail:100000, cost:50000, spec:'' };
+    var d = p || { name:'', cat:'', hub:HUBS[0], retail:100000, cost:Math.round(100000*SHARE.costMax), spec:'' };
     var isNew = !p;
     openSheet(
       '<button class="iconbtn closeX" data-act="closesheet" aria-label="닫기">'+ICON.close+'</button>'
       + '<h3 id="sheetTitle">'+(isNew?'상품 추가':'상품 수정')+'</h3>'
-      + '<p class="lead">정가는 셀러가 지켜야 하는 판매가입니다. 도매가는 원가와 마진 배분으로 자동 계산됩니다.</p>'
+      + '<p class="lead">참고 기준가(매장가)로 셀러 공급가(90%)·지사 몫(10%)이 정해지고, <b>본사 몫 = 공급가 − 지사 몫 − 공급원가(나머지)</b>입니다. 공급원가는 기준가의 70% 이하로 넣으세요.</p>'
       + '<div class="fgrid">'
       +   '<div class="field"><label for="pName">상품명</label><input class="input" id="pName" value="'+esc(d.name)+'" placeholder="예: 프리미엄 무선청소기"></div>'
       +   '<div class="f2">'
@@ -2216,12 +2283,13 @@
       +     '<div class="field"><label for="pHub">거점</label><select class="select" id="pHub">'+HUBS.map(function(h){ return '<option'+(h===d.hub?' selected':'')+'>'+esc(h)+'</option>'; }).join('')+'</select></div>'
       +   '</div>'
       +   '<div class="f2">'
-      +     '<div class="field"><label for="pRetail">정가 (원)</label><input class="input mono" id="pRetail" type="number" inputmode="numeric" min="1000" step="1000" value="'+d.retail+'"></div>'
-      +     '<div class="field"><label for="pCost">공급원가 (원)</label><input class="input mono" id="pCost" type="number" inputmode="numeric" min="0" step="1000" value="'+d.cost+'"></div>'
+      +     '<div class="field"><label for="pRetail">참고 기준가 (원)</label><input class="input mono" id="pRetail" type="number" inputmode="numeric" min="1000" step="1000" value="'+d.retail+'"></div>'
+      +     '<div class="field"><label for="pCost">공급원가 (원 · 기준가 70% 이하)</label><input class="input mono" id="pCost" type="number" inputmode="numeric" min="0" step="1000" value="'+d.cost+'"><button type="button" class="simreset" data-act="cost70" style="margin-top:6px">기준가 70%로 채우기</button></div>'
       +   '</div>'
       +   '<div class="field"><label for="pSpec">구성·특징 (선택)</label><input class="input" id="pSpec" value="'+esc(d.spec||'')+'" placeholder="예: 흡입력 250W · 배터리 2개"></div>'
       + '</div>'
       + '<div class="previewbox" id="previewBox"></div>'
+      + '<div id="pWarn"></div>'
       + '<p class="err" id="pErr"></p>'
       + '<div class="acts">'
       +   '<button class="btn ghost" data-act="closesheet">취소</button>'
@@ -2234,10 +2302,20 @@
           var c = Math.max(0, Math.round(Number($('#pCost', sheet).value)||0));
           var e = econ(r, c);
           $('#previewBox', sheet).innerHTML =
-              '<div><span>도매 선결제가</span><b>'+won(e.wholesale)+'원</b></div>'
-            + '<div><span>셀러 수익 / 건</span><b style="color:var(--emerald)">'+won(e.seller)+'원</b></div>'
-            + '<div><span>본사 / 거점</span><b>'+won(e.hq)+' / '+won(e.hub)+'원</b></div>'
-            + '<div><span>마진율</span><b>'+pctS(e.margin, e.retail)+'</b></div>';
+              '<div><span>셀러 공급가 (기준가 90%)</span><b>'+won(e.wholesale)+'원</b></div>'
+            + '<div><span>지사 몫 (기준가 10%)</span><b>'+won(e.hub)+'원</b></div>'
+            + '<div><span>셀러 기본 마진 (기준가 10%)</span><b style="color:var(--emerald)">'+won(e.seller)+'원</b></div>'
+            + '<div><span>공급원가 (기준가 대비)</span><b>'+won(e.cost)+'원 ('+pctS(e.cost, r)+')</b></div>'
+            + '<div><span>본사 몫 (나머지)</span><b style="color:'+(e.hq<0?'var(--danger)':'var(--ink)')+'">'+won(e.hq)+'원</b></div>';
+          var cap = Math.round(r*SHARE.costMax), w = '';
+          if(r > 0 && c >= e.wholesale){
+            w = '<div class="warnbox"><b>저장 불가</b> — 공급원가가 셀러 공급가('+won(e.wholesale)+'원) 이상이면 본사 몫이 남지 않습니다.</div>';
+          } else if(r > 0 && (c * 10 > r * 7)){
+            w = '<div class="warnbox"><b>⚠ 공급원가가 기준가의 70%를 넘습니다</b> — 70% 기준 '+won(cap)+'원보다 '+won(c-cap)+'원 많습니다'+(e.hq<0?' (본사 몫 적자 '+won(e.hq)+'원)':'')+'. 초과분만큼 본사 몫이 줄어듭니다.</div>';
+          } else if(r > 0 && e.hq < 0){
+            w = '<div class="warnbox"><b>공급원가 초과</b> — 본사 몫이 '+won(e.hq)+'원 적자입니다.</div>';
+          }
+          var pw = $('#pWarn', sheet); if(pw) pw.innerHTML = w;
         }
         ['pRetail','pCost'].forEach(function(id){ $('#'+id, sheet).addEventListener('input', preview); });
         preview();
@@ -2246,12 +2324,13 @@
   }
   /* 당근 문구 — 복붙 4칸 공식 (「복붙으로 끝내는 당근마켓 단골 30명 세팅법」)
      ① 첫 두 줄 핵심 훅  ② 가격·구성·마감 숫자  ③ 거점 픽업 안내  ④ 채팅 예약 1줄 */
-  function danggeunText(p){
+  function danggeunText(p, price){
     var e = econ(p.retail, p.cost);
+    var fp = (price === undefined || price === null || price === '' || !isFinite(Number(price))) ? e.retail : Math.max(0, Math.round(Number(price)));
     var hubTag = p.hub.replace('거점','').trim().replace(/\s+/g,'');
     var hook1 = p.hook1 || (p.name + ' 동네에서 직접 받아 가세요.');
-    var hook2 = p.hook2 || ('구성은 ' + (p.spec || p.name) + ', 정가 ' + won(e.retail) + '원 그대로입니다.');
-    var nums = won(e.retail) + '원 · ' + (p.spec || p.name) + ' · ' + (p.term || '이번 주 준비 수량만');
+    var hook2 = p.hook2 || ('구성은 ' + (p.spec || p.name) + ', 판매가 ' + won(fp) + '원입니다.');
+    var nums = won(fp) + '원 · ' + (p.spec || p.name) + ' · ' + (p.term || '이번 주 준비 수량만');
     if(p.bundle) nums += '\n' + p.bundle;
     var pickup = p.pickup || (p.hub + '에서 직접 픽업 (당일 수령 가능) · 택배 원하시면 말씀해 주세요');
     var chat = p.chat || ('"' + p.name + ' 1개 픽업"이라고 채팅 주시면 시간 맞춰 준비해 두겠습니다.');
@@ -2261,21 +2340,41 @@
   function openDanggeunSheet(pid){
     var p = products[pid]; if(!p) return;
     var e = econ(p.retail, p.cost);
-    var text = danggeunText(p);
+    var price0 = e.retail;
+    var text = danggeunText(p, price0);
     openSheet(
       '<button class="iconbtn closeX" data-act="closesheet" aria-label="닫기">'+ICON.close+'</button>'
       + '<h3 id="sheetTitle">당근 문구 (복붙 4칸)</h3>'
-      + '<p class="lead">'+esc(p.name)+' · 정가 '+won(e.retail)+'원 준수. 그대로 복사해 상품 설명에 붙여 넣으세요.</p>'
-      + '<textarea class="copytxt" id="dgText" readonly>'+esc(text)+'</textarea>'
+      + '<p class="lead" id="dgLead">'+esc(p.name)+' · 참고 기준가 '+won(e.retail)+'원 · 내 판매가 '+won(price0)+'원</p>'
+      + '<div class="dgsheet" style="margin-top:12px">'
+      +   '<label class="dglabel" for="dgPrice">내 판매가 (최종 판매 단가는 셀러 자율 책정)</label>'
+      +   '<div class="simctl" style="gap:6px"><input id="dgPrice" type="number" inputmode="numeric" min="0" step="100" value="'+price0+'" style="width:120px" aria-label="당근 판매가"><span>원</span>'
+      +   '<button type="button" class="simreset" data-act="dgdefault" data-pid="'+p.id+'">참고 기준가로</button></div>'
+      + '</div>'
+      + '<textarea class="copytxt" id="dgText" readonly style="margin-top:10px">'+esc(text)+'</textarea>'
+      + '<p class="dnote">참고 기준가는 본사가 제시한 매장가입니다. 최종 판매가는 셀러가 자유롭게 정할 수 있어요 — 위에 내 판매가를 넣으면 그 가격으로 문구가 다시 만들어집니다. 기준가로 팔면 10%가 기본 마진이고, 더 받은 금액은 전액 셀러 수익입니다.</p>'
       + '<p class="dnote">순서는 <b>① 첫 두 줄 훅 → ② 가격·구성·마감 숫자 → ③ 거점 픽업 안내 → ④ 채팅 예약 1줄</b>입니다.'
-      + (p.bundle ? ' 이 상품은 <b>묶음 안내</b>가 ②에 들어 있습니다(정가 합계 그대로).' : '')
+      + (p.bundle ? ' 이 상품은 <b>묶음 안내</b>가 ②에 들어 있습니다. 묶음 금액은 참고 기준가 기준이니 내 판매가를 바꿨다면 묶음 금액도 함께 고쳐 주세요.' : '')
       + ' 문구의 준비 수량·마감 표현은 그날 재고에 맞게 바꿔 쓰세요.</p>'
       + '<p class="dnote">일반 중고거래 게시판의 반복 신상품 판매는 전문판매업자 제재 대상입니다. <b>비즈프로필 + 당근 상품판매 서비스</b>로 등록하고, 수령은 거점 픽업으로 안내하세요.</p>'
       + '<div class="acts"><button class="btn ghost" data-act="closesheet">닫기</button><button class="btn dark" data-act="seldg">전체 선택</button><button class="btn primary" data-act="copydg" data-pid="'+p.id+'">'+ICON.copy+'문구 복사</button></div>'
       + '<p class="dnote">복사가 안 되면 <b>전체 선택</b>을 누른 뒤 문구를 길게 눌러 복사하세요.</p>',
-      function(sheet){ var t = $('#dgText', sheet); t.setSelectionRange(0,0); }
+      function(sheet){
+        var t = $('#dgText', sheet);
+        var inp = $('#dgPrice', sheet);
+        function upd(){
+          var raw = inp.value.trim();
+          var v = raw === '' ? e.retail : Math.max(0, Math.round(Number(raw)||0));
+          var tx = danggeunText(p, v);
+          t.value = tx; window.__dgText = tx;
+          var ld = $('#dgLead', sheet);
+          if(ld) ld.innerHTML = esc(p.name)+' · 참고 기준가 '+won(e.retail)+'원 · <b>내 판매가 '+won(v)+'원</b>';
+        }
+        if(inp) inp.addEventListener('input', upd);
+        t.setSelectionRange(0,0);
+        window.__dgText = text;
+      }
     );
-    window.__dgText = text;
   }
   function openConfirm(title, body, okLabel, onOk, danger){
     openSheet(
@@ -2336,10 +2435,10 @@
       + '<div class="previewbox" style="margin-top:14px">'
       +   '<div><span>발주번호</span><b>'+no.no+'</b></div>'
       +   '<div><span>입금액</span><b>'+won(total)+'원</b></div>'
-      +   '<div><span>셀러 예상 수익</span><b style="color:var(--emerald)">'+won(profit)+'원</b></div>'
+      +   '<div><span>기본 마진 (기준가 판매 시)</span><b style="color:var(--emerald)">'+won(profit)+'원</b></div>'
       +   (settings.account ? '<div><span>입금 계좌</span><b style="font-size:11px">'+esc(maskAcct(settings.account))+'</b></div>' : '')
       + '</div>'
-      + '<p class="dnote">입금자명은 <b>'+esc(seller)+pad(no.seq,3)+'</b>로 안내하세요. 입금이 확인되면 정산 탭에서 <b>입금확인 처리</b>를 누르면 공동 풀에 잡힙니다.</p>'
+      + '<p class="dnote">입금자명은 <b>'+esc(seller)+pad(no.seq,3)+'</b>로 안내하세요. 입금이 확인되면 정산 탭에서 <b>입금확인 처리</b>를 누르면 됩니다. 최종 판매가는 셀러가 자유롭게 정하고, 기준가보다 더 받은 금액은 전액 셀러 수익입니다.</p>'
       + '<div class="acts"><button class="btn ghost" data-act="closesheet">계속 발주</button><button class="btn dark" data-act="gotodash">정산 탭으로</button></div>'
     );
   }
@@ -2363,7 +2462,7 @@
     var t = agg([o]);
     openConfirm('상태를 되돌릴까요?',
       esc(o.no) + ' · ' + esc(o.seller) + '<br><b>' + esc(o.status) + '</b> → <b>' + esc(to) + '</b>'
-      + '<br><span style="font-size:11px">되돌리면 정산 숫자(공동 수익 풀·공동 풀)도 다시 계산됩니다. 삭제하지 않고 상태만 내리는 것이므로 발주 기록은 남습니다.</span>',
+      + '<br><span style="font-size:11px">되돌리면 정산 숫자도 다시 계산됩니다. 삭제하지 않고 상태만 내리는 것이므로 발주 기록은 남습니다.</span>',
       to + '로 되돌리기', function(){
         var from = o.status;
         o.status = to;
@@ -2394,8 +2493,10 @@
     var spec = $('#pSpec', sheet).value.trim();
     var err = $('#pErr', sheet);
     if(!name){ err.textContent = '상품명을 입력해 주세요.'; $('#pName', sheet).focus(); return; }
-    if(retail < 1000){ err.textContent = '정가는 1,000원 이상이어야 합니다.'; return; }
-    if(cost < 0 || cost >= retail){ err.textContent = '공급원가는 정가보다 낮아야 합니다.'; return; }
+    if(retail < 1000){ err.textContent = '참고 기준가는 1,000원 이상이어야 합니다.'; return; }
+    if(cost < 0){ err.textContent = '공급원가는 0원 이상이어야 합니다.'; return; }
+    var ev = econ(retail, cost);
+    if(cost >= ev.wholesale){ err.textContent = '공급원가는 셀러 공급가(기준가의 90%, '+won(ev.wholesale)+'원)보다 낮아야 합니다.'; return; }
     if(pid && products[pid]){
       var p = products[pid];
       p.name = name; p.cat = cat; p.hub = hub; p.retail = retail; p.cost = cost; p.spec = spec; p.sample = false;
@@ -2405,7 +2506,7 @@
     }
     persistProducts(); closeSheet();
     renderProducts(); renderCart(); renderDash();
-    toast(pid ? '상품을 수정했습니다' : '상품을 추가했습니다');
+    toast((pid ? '상품을 수정했습니다' : '상품을 추가했습니다') + (ev.overCost ? ' — 공급원가가 기준가의 70%를 넘습니다' : ''));
   }
   function deleteProduct(pid){
     var p = products[pid]; if(!p) return;
@@ -2481,6 +2582,18 @@
       case 'clearsamples': clearSamples(); break;
       case 'closesheet': closeSheet(); break;
       case 'saveproduct': saveProduct(pid || null); break;
+      case 'cost70': (function(){
+        var sh = $('#sheet'); if(!sh) return;
+        var rEl = $('#pRetail', sh), cEl = $('#pCost', sh); if(!rEl || !cEl) return;
+        var rr = Math.max(0, Math.round(Number(rEl.value)||0));
+        cEl.value = Math.round(rr * SHARE.costMax);
+        cEl.dispatchEvent(new Event('input', { bubbles:true }));
+      })(); break;
+      case 'dgdefault': (function(){
+        var pp = products[pid], inp = $('#dgPrice'); if(!pp || !inp) return;
+        inp.value = pp.retail;
+        inp.dispatchEvent(new Event('input', { bubbles:true }));
+      })(); break;
       case 'delproduct': if(requireHq()) deleteProduct(pid); break;
       case 'gotodash': closeSheet(); setTab('dash'); break;
       case 'calcreset': settings.calc = Object.assign({}, defaults.calc); persistSettings(); renderCalc(); renderDash(); toast('기준 예시로 되돌렸습니다'); break;
@@ -2504,9 +2617,23 @@
     }
   });
 
-  // 셀러명·거점 입력
+  // 셀러명·거점·판매가 시뮬레이터 입력
   document.addEventListener('input', function(ev){
     var el = ev.target;
+    if(el.getAttribute && el.getAttribute('data-sim')){
+      var spid = el.getAttribute('data-sim'), sp = products[spid];
+      if(sp){
+        var raw = String(el.value).trim();
+        if(raw === ''){ delete simPrices[spid]; } else { simPrices[spid] = Math.max(0, Math.round(Number(raw)||0)); }
+        persistSim();
+        var se = econ(sp.retail, sp.cost);
+        var so = $('#simout-' + spid); if(so) so.innerHTML = simOutHTML(se, simPriceOf(sp));
+        if(cart.some(function(li){ return li.pid === spid; })){
+          var ct = $('#cartTotals'); if(ct && !ct.hidden) ct.innerHTML = cartTotalsHTML(cartTotals());
+        }
+      }
+      return;
+    }
     if(el.id === 'fSeller'){
       settings.seller = el.value; persistSettingsSoon();
       var no = nextOrderNo(), nm = el.value.trim();
