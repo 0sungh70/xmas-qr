@@ -1784,8 +1784,17 @@
       if(payer) text += '\n입금자명 ' + payer;
     }
     copyText(text).then(function(ok){
-      if(ok){ toast(withAmount ? '입금액과 입금 계좌를 복사했습니다' : '입금 계좌를 복사했습니다'); }
-      else { toast('복사가 막혔습니다. 계좌를 길게 눌러 복사하세요'); }
+      if(ok){ toast(withAmount ? '입금액과 입금 계좌를 복사했습니다' : '입금 계좌를 복사했습니다'); return; }
+      // 복사가 막힌 환경(앱 화면 등): 계좌 글자를 미리 선택해 두고 길게 눌러 복사하도록 안내
+      try{
+        var scrim = $('#scrim'), scope = (scrim && !scrim.hidden && $('#sheet')) ? $('#sheet') : document;
+        var v = scope.querySelector('.acctbox .v') || document.querySelector('.acctbox .v');
+        if(v && window.getSelection && document.createRange){
+          var r = document.createRange(); r.selectNodeContents(v);
+          var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        }
+      }catch(e){}
+      toast('복사가 막혔습니다. 선택된 계좌를 길게 눌러 복사하세요');
     });
   }
 
