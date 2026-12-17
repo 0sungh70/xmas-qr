@@ -1,7 +1,7 @@
 /* 지역 유통 발주·정산 — Service Worker (오프라인 실행 + 설치 요건)
-   v1.1.8 : 캐시 이름 갱신(원클릭 초대 링크 #sync=… 배포) + 설치 즉시 skipWaiting / 활성화 시 이전 캐시 삭제·clients.claim()
+   v1.1.9 : 캐시 이름 갱신(기본 공용 장부 자동 연결 배포) + 설치 즉시 skipWaiting / 활성화 시 이전 캐시 삭제·clients.claim()
             + 화면(HTML)은 네트워크 우선(network-first)으로 받아 항상 최신본을 먼저 띄웁니다. */
-const CACHE = 'rdp-shell-v1.1.8';
+const CACHE = 'rdp-shell-v1.1.9';
 const ASSETS = [
   './',
   './index.html',

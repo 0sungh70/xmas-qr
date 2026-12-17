@@ -719,7 +719,7 @@
 
   <footer>
     <b>지역 유통 플랫폼 · 도매 발주<span id="footModel"></span></b><br>
-    v1.1.8 · 원클릭 초대 링크(공용 장부 연결 주소·토큰을 한 번에) · 04 장부 관리에서 [원클릭 초대 링크 복사] · 링크로 들어오면 자동 연결 후 주소창에서 열쇠 정보를 즉시 지움 · 새 버전이 나오면 화면이 자동으로 최신본으로 바뀝니다.
+    v1.1.9 · 기본 공용 장부에 <b>자동 연결</b>(앱을 열기만 하면 입력·클릭 없이 연결) · 원클릭 초대 링크는 그대로 · [연결 해제]를 누른 기기는 다시 자동 연결하지 않음 · 새 버전이 나오면 화면이 자동으로 최신본으로 바뀝니다.
   </footer>
 </div>
 
@@ -850,6 +850,35 @@
   meta.hqUnlocked = meta.hqUnlocked === true;
   function saveMeta(){ writeJSON(localStorage, KEY.meta, meta); }
   function deviceLabel(){ return meta.label || ('기기 ' + meta.deviceId.slice(-3).toUpperCase()); }
+
+  /* ---------------- v1.1.9 : 기본 공용 장부 자동 연결 ----------------
+     김 대표·셀러가 긴 초대 링크를 누르지 않아도, 앱을 열기만 하면
+     기본 공용 장부에 자동으로 붙습니다.
+     · 설정이 저장돼 있지 않은(미연결) 기기만 대상
+     · 사용자가 직접 [연결 해제]를 누른 기기는 다시 강제 연결하지 않음
+       (수동 연결하거나 초대 링크로 들어오면 그 표시를 지움) */
+  var DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbzW7AnIlBwV8k-RUO8vKZPWCeSzAtpfgrzCUbhQ8sBvBLX6h88RilMXKhMV_YnrAM5V/exec';
+  var DEFAULT_SYNC_TOKEN = 'RDPSYNC-7f3c9b41e8a2d605';
+  var MANUAL_DISCONNECT_KEY = 'rdp_sync_manual_disconnect';
+  function manualDisconnected(){
+    try{ return localStorage.getItem(MANUAL_DISCONNECT_KEY) === '1'; }catch(e){ return false; }
+  }
+  function setManualDisconnected(on){
+    try{
+      if(on) localStorage.setItem(MANUAL_DISCONNECT_KEY, '1');
+      else localStorage.removeItem(MANUAL_DISCONNECT_KEY);
+    }catch(e){}
+  }
+  function autoConnectShared(){
+    if(meta.syncUrl) return false;              /* 이미 연결됨(기본값·수동·초대 링크) */
+    if(manualDisconnected()) return false;      /* 직접 해제한 기기 */
+    meta.syncUrl = DEFAULT_SYNC_URL;
+    meta.syncToken = DEFAULT_SYNC_TOKEN;
+    meta.syncAuto = true;
+    saveMeta();
+    return true;
+  }
+  autoConnectShared();   /* 첫 화면이 그려지기 전에 실행 — 클릭 없이 바로 연결 상태 */
 
   /* ---- 입금 계좌 기본값: 김강현 대표님 지정 단일 계좌 ---- */
   var DEFAULT_ACCOUNT = '새마을금고 9003-3009-9501-9 김대훈';
@@ -1359,14 +1388,14 @@
   function renderSysbar(){
     var el = $('#sysbar'); if(!el) return;
     var mode = meta.syncUrl
-      ? '<span class="pill good" title="공용 장부 연결됨"><i></i>공용 장부</span>'
+      ? '<span class="pill good" title="공용 장부 연결됨"><i></i>공용 장부 연결됨</span>'
       : '<span class="pill"><i></i>이 기기 저장</span>';
     var sync;
     if(!meta.syncUrl) sync = '<button class="pill clickable" data-act="syncsetup">＋ 공용 장부 연결</button>';
     else if(syncState === 'sync') sync = '<span class="pill warn"><i></i>동기화 중…</span>';
     else if(syncState === 'error') sync = '<button class="pill bad clickable" data-act="syncnow">동기화 실패 · 다시</button>';
     else if(syncState === 'offline') sync = '<button class="pill warn clickable" data-act="syncnow">오프라인 · 나중에</button>';
-    else sync = '<button class="pill good clickable" data-act="syncnow"><i></i>'+fmtWhen(meta.lastSync)+' 동기화</button>';
+    else sync = '<button class="pill good clickable" data-act="syncnow"><i></i>'+(meta.lastSync ? fmtWhen(meta.lastSync)+' 동기화' : '지금 동기화')+'</button>';
     var age = Date.now() - meta.backupAt;
     var bk;
     if(!meta.backupAt) bk = '<button class="pill warn clickable" data-act="jsonbackup">백업 없음 · 지금</button>';
@@ -1382,10 +1411,12 @@
         + '<div class="kv"><span>현재 모드</span><b>이 기기 저장 (로컬)</b></div>'
         + '<div class="kv"><span>발주 / 상품</span><b>'+orders.length+'건 / '+Object.keys(products).length+'개</b></div>'
         + '<div class="actsrow"><button class="btn primary" data-act="syncsetup">공용 장부 연결</button></div>'
-        + '<p class="dnote">연결하지 않아도 앱은 그대로 동작합니다. 다만 백업은 꼭 주 1회 해 주세요.</p>';
+        + '<p class="dnote">연결하지 않아도 앱은 그대로 동작합니다. 다만 백업은 꼭 주 1회 해 주세요.</p>'
+        + '<p class="dnote">이 기기는 <b>[연결 해제]</b>를 눌러 둔 상태라, 앱을 다시 열어도 자동으로 연결되지 않습니다. 다시 연결하려면 위 버튼을 누르세요.</p>';
       return;
     }
     el.innerHTML = '<div class="kv"><span>주소</span><b class="mono" style="font-size:11px">'+esc(meta.syncUrl.replace(/^https:\/\/script\.google\.com\/macros\/s\//,'…/s/'))+'</b></div>'
+      + '<div class="kv"><span>연결 방식</span><b>'+(meta.syncAuto ? '기본 공용 장부 · 자동 연결' : '직접 연결')+'</b></div>'
       + '<div class="kv"><span>마지막 동기화</span><b>'+fmtWhen(meta.lastSync)+'</b></div>'
       + '<div class="kv"><span>미전송 변경</span><b>'+(dirty.length ? dirty.length+'건' : '없음')+'</b></div>'
       + '<div class="kv"><span>이 기기 이름</span><b>'+esc(deviceLabel())+'</b></div>'
@@ -1394,6 +1425,7 @@
       + '<button class="btn ghost" data-act="synctest">연결 테스트</button>'
       + '<button class="btn ghost" data-act="syncsetup">설정 변경</button></div>'
       + '<div class="actsrow" style="margin-top:8px"><button class="btn primary block" data-act="copyinvite">원클릭 초대 링크 복사 (카톡으로 보내기)</button></div>'
+      + (meta.syncAuto ? '<p class="dnote">앱을 열면 <b>자동으로 기본 공용 장부에 연결</b>됩니다(입력·클릭 없음). 이 기기만 쓰려면 위 [설정 변경] → [연결 해제]를 누르세요. 해제한 기기는 다시 열어도 자동 연결되지 않습니다.</p>' : '')
       + '<p class="dnote">받은 사람은 링크를 누르기만 하면 주소·토큰을 넣지 않고 바로 같은 장부에 연결됩니다. 링크에는 열쇠(토큰)가 들어 있으니 신뢰하는 사람에게만 보내 주세요.</p>'
       + '<p class="dnote">입금확인·출고처리·발주 등록은 저장과 동시에 공용 장부로 보냅니다. 잠시 뒤 다른 기기에서도 같은 내용이 보입니다.</p>';
   }
@@ -1467,13 +1499,15 @@
 
   /* ---------------- 공용 장부 설정 시트 ---------------- */
   function openSyncSheet(){
+    var initUrl = meta.syncUrl || DEFAULT_SYNC_URL;
+    var initToken = meta.syncToken || (meta.syncUrl ? '' : DEFAULT_SYNC_TOKEN);
     openSheet(
       '<button class="iconbtn closeX" data-act="closesheet" aria-label="닫기">'+ICON.close+'</button>'
       + '<h3 id="sheetTitle">공용 장부 연결</h3>'
-      + '<p class="lead">구글 계정의 <b>Apps Script 웹앱</b> 주소를 넣으면 여러 기기가 하나의 장부를 씁니다. 서버 추가 비용은 없습니다.</p>'
+      + '<p class="lead">기본으로 <b>공용 장부에 자동 연결</b>됩니다. 아래는 연결 주소·토큰을 바꿀 때만 쓰세요. 서버 추가 비용은 없습니다.</p>'
       + '<div class="fgrid">'
-      +   '<div class="field"><label for="synUrl">웹앱 주소 (…/exec)</label><input class="input" id="synUrl" placeholder="https://script.google.com/macros/s/…/exec" value="'+esc(meta.syncUrl)+'" autocapitalize="off" spellcheck="false"></div>'
-      +   '<div class="field"><label for="synToken">공용 토큰</label><input class="input mono" id="synToken" placeholder="RDPSYNC-…" value="'+esc(meta.syncToken)+'" autocapitalize="off" spellcheck="false"></div>'
+      +   '<div class="field"><label for="synUrl">웹앱 주소 (…/exec)</label><input class="input" id="synUrl" placeholder="https://script.google.com/macros/s/…/exec" value="'+esc(initUrl)+'" autocapitalize="off" spellcheck="false"></div>'
+      +   '<div class="field"><label for="synToken">공용 토큰</label><input class="input mono" id="synToken" placeholder="RDPSYNC-…" value="'+esc(initToken)+'" autocapitalize="off" spellcheck="false"></div>'
       + '</div>'
       + '<p class="err" id="synErr"></p>'
       + '<div class="previewbox" id="synTestBox" hidden></div>'
@@ -1527,19 +1561,21 @@
     var err = $('#synErr', sheetEl);
     if(!url){ if(err) err.textContent = '웹앱 주소를 넣어 주세요.'; return; }
     if(url.indexOf('https://script.google.com/') !== 0){ if(err) err.textContent = '주소는 https://script.google.com/… 형태여야 합니다.'; return; }
-    meta.syncUrl = url; meta.syncToken = token; saveMeta();
+    meta.syncUrl = url; meta.syncToken = token; meta.syncAuto = false; saveMeta();
+    setManualDisconnected(false);            /* 직접 연결했으니 해제 표시를 지움 */
     closeSheet(); renderSysbar(); if(activeTab === 'data') renderDataTab();
     toast('공용 장부를 연결했습니다');
     syncNow('manual');
   }
   function clearSync(){
     openConfirm('공용 장부 연결을 해제할까요?',
-      '이 기기는 다시 <b>이 기기 저장</b> 모드로 동작합니다. 장부 데이터는 그대로 남습니다.',
+      '이 기기는 다시 <b>이 기기 저장</b> 모드로 동작합니다. 이 기기에서는 앞으로 앱을 열어도 자동으로 연결되지 않습니다. 장부 데이터는 그대로 남습니다.',
       '연결 해제', function(){
-        meta.syncUrl = ''; meta.syncToken = ''; saveMeta();
+        meta.syncUrl = ''; meta.syncToken = ''; meta.syncAuto = false; saveMeta();
+        setManualDisconnected(true);          /* 사용자가 직접 끈 기기 — 재실행해도 자동 재연결 금지 */
         syncState = 'idle';
         renderSysbar(); if(activeTab === 'data') renderDataTab();
-        toast('공용 장부 연결을 해제했습니다');
+        toast('공용 장부 연결을 해제했습니다 — 앱을 다시 열어도 자동 연결되지 않습니다');
       });
   }
   /* ---------------- v1.1.8 : 원클릭 초대 링크 (#sync=…) ----------------
@@ -1608,7 +1644,9 @@
     }
     meta.syncUrl = data.u;
     meta.syncToken = (typeof data.t === 'string') ? data.t : '';
+    meta.syncAuto = false;
     saveMeta();
+    setManualDisconnected(false);   /* 초대 링크로 들어오면 해제 표시를 지움 */
     if($('#sysbar')) renderSysbar();
     if(activeTab === 'data') renderDataTab();
     toast('공용 장부에 자동 연결되었습니다');
