@@ -428,8 +428,14 @@
   .pill.clickable{cursor:pointer}
   .acctline{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
   .acctval{font-family:var(--mono); font-size:12.5px; letter-spacing:.01em}
-  .acctacts{display:flex; gap:6px; margin-top:6px}
-  .acctacts button{font-size:11px; font-weight:700; color:var(--emerald); border:1px solid var(--line); border-radius:8px; padding:4px 8px; background:var(--surface)}
+  .acctacts{display:flex; gap:6px; margin-top:6px; flex-wrap:wrap}
+  .acctacts button{font-size:11px; font-weight:700; color:var(--emerald); border:1px solid var(--line); border-radius:8px; padding:5px 9px; background:var(--surface); cursor:pointer}
+  .acctacts button:active{transform:translateY(1px)}
+  /* 입금 계좌 전체 노출 박스 (발주서·완료 시트) — 입금에만 전체 번호, 03 설정 탭 마스킹 정책은 그대로 */
+  .acctbox{margin-top:9px; background:var(--surface); border:1px solid var(--line-strong); border-radius:10px; padding:9px 10px}
+  .acctbox .k{font-size:10.5px; font-weight:800; color:var(--muted); letter-spacing:.05em}
+  .acctbox .v{font-family:var(--mono); font-size:13.5px; font-weight:800; color:var(--ink); margin-top:3px; line-height:1.4; overflow-wrap:anywhere; user-select:all; -webkit-user-select:all}
+  .sheet .acctbox .v{font-size:15px}
   .kv{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:9px 0; border-bottom:1px dashed var(--line); font-size:12.5px}
   .kv:last-child{border-bottom:0}
   .kv span{color:var(--muted)}
@@ -657,8 +663,8 @@
           <div class="card-b">
             <div class="chartwrap" id="chartWrap"></div>
             <div class="chartlegend">
-              <span><i style="background:var(--seg-hub)"></i>김강현 60%</span>
-              <span><i style="background:var(--seg-seller)"></i>홍영성 40%</span>
+              <span><i style="background:var(--seg-hub)"></i><span id="legendKim">김강현 70%</span></span>
+              <span><i style="background:var(--seg-seller)"></i><span id="legendHong">홍영성 30%</span></span>
             </div>
             <p class="dnote" id="chartNote"></p>
           </div>
@@ -712,7 +718,7 @@
 
   <footer>
     <b>지역 유통 플랫폼 · 도매 발주<span id="footModel"></span></b><br>
-    v1.1.5 · 기준가·공급가 수익 구조 개편(셀러 최종 판매가 자율 책정) · 입금 계좌(새마을금고)와 초기 상품 7종 반영 · 본사(김 대표) 전용 상품 등록 · 셀러는 조회·발주만. 실제 정산 전 계좌 입금 내역을 확인하세요.
+    v1.1.6 · 공동 수익 풀 기본 김강현 70 : 홍영성 30 (본사 PIN 화면에서 비율 조정·저장 가능) · 발주서·발주 완료 시트에서 입금 계좌(새마을금고) 전체 번호를 바로 보여 주고 [계좌 복사]·[입금액·계좌 함께 복사] 버튼 추가 · 03 설정 탭은 기존 마스킹 정책 유지.
   </footer>
 </div>
 
@@ -741,16 +747,25 @@
   'use strict';
 
   /* =========================================================
-     단일 수치 모델 (v1.1.5) — 김강현 대표 최신 수익 구조
+     단일 수치 모델 (v1.1.6) — 김강현 대표 최신 수익 구조
      기준 단가 R (사진 속 단가 · 참고 매장가)
        · 셀러 공급가 W = R × 90%   (셀러 기본 마진 = R − W = R × 10%)
        · 지사(거점) 몫   = R × 10%
        · 공급원가 C     = 매입원가 (기본 R × 70% 이하, 실제 입력값)
        · 본사 몫        = 나머지 = W − 지사 몫 − C
-       · 본사 몫 내부   = 김강현 60 : 홍영성 40 공동 수익 풀
+       · 본사 몫 내부   = 김강현 70 : 홍영성 30 공동 수익 풀
      ========================================================= */
   var SHARE = { supply:0.90, hub:0.10, costMax:0.70 };
-  var KIM = 0.60, HONG = 0.40;
+  /* 내부 배분율 — 본사 관리자(PIN) 화면에서 조정·저장. 기본값 김강현 70 : 홍영성 30 */
+  var SPLIT_DEFAULT_KIM = 70;
+  function kimPct(){
+    var v = settings && settings.splitKim !== undefined ? Number(settings.splitKim) : SPLIT_DEFAULT_KIM;
+    if(!isFinite(v) || v < 0 || v > 100) v = SPLIT_DEFAULT_KIM;
+    return Math.round(v);
+  }
+  function hongPct(){ return 100 - kimPct(); }
+  function kimShare(){ return kimPct() / 100; }
+  function hongShare(){ return hongPct() / 100; }
   var BASE = { retail:100000, cost:50000, volume:600, fixed:600000, safe:0.03, pg:0.029 };
   var HUBS = ['광주 남구 거점','수도권 거점','호남 동부 거점'];
   var STATUS = ['입금대기','입금확인','출고·픽업완료'];
@@ -825,6 +840,7 @@
   if(typeof meta.syncToken !== 'string') meta.syncToken = '';
   if(typeof meta.label !== 'string') meta.label = '';
   if(typeof meta.lastSync !== 'number') meta.lastSync = 0;
+  if(typeof meta.settingsRev !== 'number') meta.settingsRev = 0;
   if(typeof meta.backupAt !== 'number') meta.backupAt = 0;
   meta.conflicts = Array.isArray(meta.conflicts) ? meta.conflicts : [];
   meta.acctNoStore = !!meta.acctNoStore;
@@ -920,6 +936,7 @@
   function persistSettings(){
     var out = {
       seller: settings.seller, hub: settings.hub, calc: settings.calc, seq: settings.seq,
+      splitKim: kimPct(),
       accountEnc: encAcct(settings.account && !meta.acctNoStore ? settings.account : '')
     };
     writeJSON(localStorage, KEY.settings, out);
@@ -1050,7 +1067,12 @@
     account: decAcct(savedSettings.accountEnc || savedSettings.account) || defaultAccount(),
     hub: HUBS.indexOf(savedSettings.hub) >= 0 ? savedSettings.hub : defaults.hub,
     calc: Object.assign({}, defaults.calc, savedSettings.calc || {}),
-    seq: savedSettings.seq || {}
+    seq: savedSettings.seq || {},
+    splitKim: (function(){
+      var v = savedSettings.splitKim;
+      if(v === undefined || v === null || v === '' || !isFinite(Number(v))) return SPLIT_DEFAULT_KIM;
+      return Math.round(Math.min(100, Math.max(0, Number(v))));
+    })()
   };
   if(savedSettings.account && !savedSettings.accountEnc){ try{ persistSettings(); }catch(e){} }
 
@@ -1202,6 +1224,7 @@
       var added = 0, updated = 0, conflicts = 0;
       (d.records || []).forEach(function(r){
         if(!r || !r.uid) return;
+        if(r.kind === 'settings'){ applySettingsRecord(r); return; }   // 본사 배분율 같은 설정 레코드
         var obj = null;
         try{ obj = r.json ? JSON.parse(r.json) : null; }catch(e){ obj = null; }
         if(!obj) return;
@@ -1261,6 +1284,37 @@
         setTimeout(function(){ verifyPush(sent); }, 4000);
         if($('#sysbar')) renderSysbar();
       }).catch(function(){});
+    }catch(e){}
+  }
+  /* ---- 설정 레코드(내부 배분율 등) 공용 장부 동기화 ---- */
+  var SETTINGS_UID = 'settings.main';
+  function applySettingsRecord(r){
+    if(!r || r.deleted) return;
+    var obj = null;
+    try{ obj = r.json ? JSON.parse(r.json) : null; }catch(e){ obj = null; }
+    if(!obj || obj.splitKim === undefined) return;
+    var v = Number(obj.splitKim);
+    if(!isFinite(v) || v < 0 || v > 100) return;
+    var sRev = Number(r.rev) || 0;
+    if(sRev <= (Number(meta.settingsRev) || 0)) return;
+    meta.settingsRev = sRev; saveMeta();
+    settings.splitKim = Math.round(v);
+    persistSettings();
+    renderLockViews();
+    if(activeTab === 'data') renderDataTab();
+    toast('공용 장부의 내부 배분율을 받았습니다 — 김강현 ' + kimPct() + ' : 홍영성 ' + hongPct());
+  }
+  function pushSettingsRecord(){
+    if(!meta.syncUrl || !meta.syncToken) return;
+    var rev = (Number(meta.settingsRev) || 0) + 1;
+    var rec = { uid:SETTINGS_UID, kind:'settings', rev:rev, updatedAt:Date.now(), deleted:false,
+                json:{ splitKim: kimPct() }, by: deviceLabel() };
+    try{
+      fetch(meta.syncUrl, {
+        method:'POST', mode:'no-cors',
+        headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action:'push', token:meta.syncToken, clientId:meta.deviceId, records:[rec] })
+      }).then(function(){ meta.settingsRev = rev; saveMeta(); }).catch(function(){});
     }catch(e){}
   }
   function verifyPush(sent){
@@ -1548,7 +1602,7 @@
         exportedAt: new Date().toISOString(), device: meta.deviceId, deviceLabel: deviceLabel(),
         products: Object.keys(products).map(function(k){ return dataOnly(products[k]); }),
         orders: orders.map(function(o){ return dataOnly(o); }),
-        settings: { seller: settings.seller, hub: settings.hub, calc: settings.calc, seq: settings.seq }
+        settings: { seller: settings.seller, hub: settings.hub, calc: settings.calc, seq: settings.seq, splitKim: kimPct() }
       };
       var blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
       var url = URL.createObjectURL(blob);
@@ -1618,6 +1672,10 @@
       if(payload.settings.calc) settings.calc = Object.assign({}, settings.calc, payload.settings.calc);
       if(typeof payload.settings.seller === 'string') settings.seller = payload.settings.seller;
       if(payload.settings.seq) settings.seq = payload.settings.seq;
+      if(payload.settings.splitKim !== undefined){
+        var sk = Number(payload.settings.splitKim);
+        if(isFinite(sk) && sk >= 0 && sk <= 100) settings.splitKim = Math.round(sk);
+      }
       persistSettings();
     }
     rebuildFromMaps();
@@ -1682,13 +1740,53 @@
 
   /* ---------------- copy ---------------- */
   function copyText(text){
-    return new Promise(function(resolve){ resolve(fallbackCopy(text)); });
+    return new Promise(function(resolve){
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
+          navigator.clipboard.writeText(text).then(function(){ resolve(true); }, function(){ resolve(fallbackCopy(text)); });
+          return;
+        }
+      }catch(e){}
+      resolve(fallbackCopy(text));
+    });
   }
   function fallbackCopy(text){
     try{
-      var ta = $('#copyFallback'); ta.value = text; ta.focus(); ta.select();
+      var ta = $('#copyFallback'); if(!ta) return false;
+      ta.value = text; ta.focus(); ta.select();
       var ok = document.execCommand('copy'); ta.blur(); return ok;
     }catch(e){ return false; }
+  }
+  /* 입금 계좌 박스 — 발주서·완료 시트에서 항상 전체 계좌번호 노출 */
+  function acctBoxHTML(opts){
+    opts = opts || {};
+    var acct = String(settings.account || '').trim();
+    if(!acct){
+      return '<div class="acctbox"><div class="k">입금 계좌</div><div class="v" style="font-size:12px; font-weight:700; color:var(--danger)">미등록 · 03 설정 탭에서 등록하세요</div></div>'
+        + '<div class="acctacts"><button data-act="acctedit">계좌 등록</button></div>';
+    }
+    return '<div class="acctbox"><div class="k">입금 계좌 (전체)</div><div class="v">'+esc(acct)+'</div></div>'
+      + '<div class="acctacts"><button data-act="copyacct">계좌 복사</button>'
+      + '<button data-act="copyacctamt" data-amt="'+(Number(opts.amt)||0)+'" data-no="'+esc(opts.no||'')+'" data-payer="'+esc(opts.payer||'')+'">입금액·계좌 함께 복사</button>'
+      + (opts.edit ? '<button data-act="acctedit">계좌 변경</button>' : '') + '</div>';
+  }
+  function copyAccount(el, withAmount){
+    var acct = String(settings.account || '').trim();
+    if(!acct){ toast('입금 계좌가 등록되지 않았습니다'); return; }
+    var text = acct;
+    if(withAmount){
+      var amt = Number(el && el.getAttribute('data-amt')) || 0;
+      var no = (el && el.getAttribute('data-no')) || '';
+      var payer = (el && el.getAttribute('data-payer')) || '';
+      text = acct;
+      if(amt) text += '\n입금액 ' + won(amt) + '원';
+      if(no) text += '\n발주번호 ' + no;
+      if(payer) text += '\n입금자명 ' + payer;
+    }
+    copyText(text).then(function(ok){
+      if(ok){ toast(withAmount ? '입금액과 입금 계좌를 복사했습니다' : '입금 계좌를 복사했습니다'); }
+      else { toast('복사가 막혔습니다. 계좌를 길게 눌러 복사하세요'); }
+    });
   }
 
   /* =========================================================
@@ -1705,11 +1803,16 @@
          + '<span class="seg seg-seller" style="flex:'+Math.max(e.seller,0)+' 0 0"></span>';
   }
   var LEDE_LOCKED = '셀러는 <b>도매가(기준가의 90%)로 먼저 결제</b>하고 최종 판매가는 스스로 정해 팝니다. 기준가 그대로 팔면 10%가 기본 마진이고, 더 비싸게 팔면 초과분은 전액 셀러 수익입니다. 하위 추천 수당은 0원인 단층 구조입니다. 본사 정산은 <b>02 탭 PIN</b>을 풀어야 보입니다.';
-  var LEDE_OPEN = '기준 단가(사진 속 단가)의 <b>10%는 지사(거점)</b>, <b>10%는 셀러 기본 마진</b>(공급가 = 기준가 90%)이고, <b>나머지는 본사 몫</b>입니다. 본사 몫 = 셀러 공급가 − 지사 몫 − 공급원가(기준가 70% 이하)이고, 그 안을 <b>김강현 60 : 홍영성 40</b> 공동 수익 풀로 나눕니다. 셀러는 최종 판매가를 자율 책정합니다.';
+  function ledeOpen(){
+    return '기준 단가(사진 속 단가)의 <b>10%는 지사(거점)</b>, <b>10%는 셀러 기본 마진</b>(공급가 = 기준가 90%)이고, <b>나머지는 본사 몫</b>입니다. 본사 몫 = 셀러 공급가 − 지사 몫 − 공급원가(기준가 70% 이하)이고, 그 안을 <b>김강현 ' + kimPct() + ' : 홍영성 ' + hongPct() + '</b> 공동 수익 풀로 나눕니다. 셀러는 최종 판매가를 자율 책정합니다.';
+  }
   function renderHeader(){
     var e = econ(BASE.retail, BASE.cost), on = hqUnlocked();
+    var lgK = $('#legendKim'), lgH = $('#legendHong');
+    if(lgK) lgK.textContent = '김강현 ' + kimPct() + '%';
+    if(lgH) lgH.textContent = '홍영성 ' + hongPct() + '%';
     var lede = $('#hdrLede'), ribbon = $('#hdrRibbon'), legend = $('#hdrLegend'), fm = $('#footModel');
-    if(lede) lede.innerHTML = on ? LEDE_OPEN : LEDE_LOCKED;
+    if(lede) lede.innerHTML = on ? ledeOpen() : LEDE_LOCKED;
     if(ribbon){
       ribbon.hidden = !on;
       ribbon.innerHTML = on ? segsHTML(e) : '';
@@ -1866,6 +1969,30 @@
     meta.hqPin = a; saveMeta(); closeSheet(); renderLockViews(); toast('PIN을 바꿨습니다');
   }
   function requireHq(){ if(hqUnlocked()) return true; openHqUnlock(); return false; }
+  /* ---- 내부 수익 배분 비율(김 : 홍) 조정 — 본사 PIN 해제 영역에서만 ---- */
+  function saveSplit(){
+    var inp = $('#splitKimInput');
+    if(!inp){ toast('배분 설정을 찾지 못했습니다'); return; }
+    var raw = String(inp.value == null ? '' : inp.value).replace(/[^0-9]/g, '');
+    if(raw === ''){ toast('김강현 대표 지분을 0~100 사이 숫자로 입력해 주세요'); return; }
+    var v = Number(raw);
+    if(!isFinite(v) || v < 0 || v > 100){ toast('0~100 사이 숫자로 입력해 주세요'); return; }
+    v = Math.round(v);
+    settings.splitKim = v;
+    persistSettings();
+    pushSettingsRecord();
+    renderLockViews();
+    if(activeTab === 'data') renderDataTab();
+    toast('내부 배분을 김강현 ' + v + ' : 홍영성 ' + (100 - v) + '(으)로 저장했습니다');
+  }
+  document.addEventListener('input', function(ev){
+    var t = ev.target;
+    if(!t || t.id !== 'splitKimInput') return;
+    var raw = String(t.value == null ? '' : t.value).replace(/[^0-9]/g, '');
+    var v = raw === '' ? 0 : Math.min(100, Number(raw));
+    var o = $('#splitHongOut');
+    if(o) o.textContent = String(100 - v);
+  });
 
   /* =========================================================
      본사 전용 정산(02 탭) — 잠금 상태에서는 공동 풀·배분율을 그리지 않습니다
@@ -1886,15 +2013,30 @@
         '<div class="splitlist" style="border-top:0;margin-top:0">'
       +   '<div class="srow"><div class="lab"><i class="seg-hq"></i><div>본사 몫 합계<small>셀러 공급가 − 지사 몫 − 공급원가 · 고정비 차감 전 · 확정 '+st.c.count+'건</small></div></div><div class="amt">'+won(st.poolPre)+'원</div></div>'
       +   '<div class="srow"><div class="lab"><i class="seg-cost"></i><div>월 고정비<small>거점 운영·셀러 교육·기타</small></div></div><div class="amt">−'+won(st.fixed)+'원</div></div>'
-      +   '<div class="srow total"><div class="lab"><div>공동 수익 풀<small>본사 몫 − 고정비 · 김강현 60 : 홍영성 40</small></div></div><div class="amt" style="color:'+(st.pool<0?'var(--danger)':'var(--emerald)')+'">'+won(st.pool)+'원</div></div>'
+      +   '<div class="srow total"><div class="lab"><div>공동 수익 풀<small>본사 몫 − 고정비 · 김강현 '+kimPct()+' : 홍영성 '+hongPct()+'</small></div></div><div class="amt" style="color:'+(st.pool<0?'var(--danger)':'var(--emerald)')+'">'+won(st.pool)+'원</div></div>'
       + '</div>'
       + '<div class="cmp" style="margin-top:12px">'
-      +   '<div class="phase"><div class="ph"><h4>김강현 60%</h4><span class="tagline">'+(st.pool>=0?'정산 예정':'고정비 미충족')+'</span></div><div class="big num" style="font-family:var(--mono);font-size:20px;font-weight:800;letter-spacing:-.03em;color:'+(st.pool<0?'var(--danger)':'var(--ink)')+'">'+won(st.kim)+'<span style="font-size:12px">원</span></div></div>'
-      +   '<div class="phase"><div class="ph"><h4>홍영성 40%</h4><span class="tagline">'+(st.pool>=0?'정산 예정':'고정비 미충족')+'</span></div><div class="big num" style="font-family:var(--mono);font-size:20px;font-weight:800;letter-spacing:-.03em;color:'+(st.pool<0?'var(--danger)':'var(--ink)')+'">'+won(st.hong)+'<span style="font-size:12px">원</span></div></div>'
+      +   '<div class="phase"><div class="ph"><h4>김강현 '+kimPct()+'%</h4><span class="tagline">'+(st.pool>=0?'정산 예정':'고정비 미충족')+'</span></div><div class="big num" style="font-family:var(--mono);font-size:20px;font-weight:800;letter-spacing:-.03em;color:'+(st.pool<0?'var(--danger)':'var(--ink)')+'">'+won(st.kim)+'<span style="font-size:12px">원</span></div></div>'
+      +   '<div class="phase"><div class="ph"><h4>홍영성 '+hongPct()+'%</h4><span class="tagline">'+(st.pool>=0?'정산 예정':'고정비 미충족')+'</span></div><div class="big num" style="font-family:var(--mono);font-size:20px;font-weight:800;letter-spacing:-.03em;color:'+(st.pool<0?'var(--danger)':'var(--ink)')+'">'+won(st.hong)+'<span style="font-size:12px">원</span></div></div>'
       + '</div>'
       + '<div class="subblock">'
       +   '<div class="r"><span>손익분기 (1건 본사 몫 '+won(unitHq)+'원 기준)</span><b>'+won(st.bep)+'건</b></div>'
       +   '<div class="r"><span>확정 물량</span><b>'+cN(st.c.units)+'</b></div>'
+      + '</div>'
+      + '<div class="subblock" id="splitCfgBox" style="margin-top:10px">'
+      +   '<div class="r" style="display:block"><span style="display:block;font-weight:800;color:var(--ink)">내부 수익 배분 설정 <span style="font-weight:600;color:var(--muted);font-size:11px">본사 전용</span></span>'
+      +     '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:9px">'
+      +       '<label for="splitKimInput" style="font-size:11.5px;color:var(--muted)">김강현</label>'
+      +       '<input id="splitKimInput" class="input" type="number" inputmode="numeric" min="0" max="100" step="1" value="'+kimPct()+'" aria-label="김강현 대표 지분 %" style="width:62px;text-align:right;font-family:var(--mono);font-weight:800;padding:6px 7px">'
+      +       '<span style="font-size:11.5px;color:var(--muted)">%</span>'
+      +       '<span style="font-size:11.5px;color:var(--muted);margin-left:5px">:</span>'
+      +       '<label for="splitKimInput" style="font-size:11.5px;color:var(--muted);margin-left:3px">홍영성</label>'
+      +       '<b id="splitHongOut" class="num" style="font-family:var(--mono);font-size:14px;color:var(--ink)">'+hongPct()+"</b>"
+      +       '<span style="font-size:11.5px;color:var(--muted)">%</span>'
+      +       '<button class="btn primary sm" data-act="splitsave" style="margin-left:auto;padding:6px 11px">적용</button>'
+      +     '</div>'
+      +     '<p class="dnote" style="margin-top:7px">공동 수익 풀(본사 몫 − 고정비)을 두 대표가 나누는 비율입니다. 합계는 항상 100%로 자동 맞춰지고, 바꾸면 KPI·정산표·마진 계산기·CSV 내려받기에 바로 반영됩니다.</p>'
+      +   '</div>'
       + '</div>'
       + '<div class="actsrow"><button class="btn ghost sm" data-act="hqlock">잠그기</button><button class="btn ghost sm" data-act="hqpinchange">PIN 변경</button></div>'
       + (hqPin() === DEFAULT_HQ_PIN ? '<p class="dnote">지금 PIN은 기본값 <b>'+DEFAULT_HQ_PIN+'</b>입니다. 필요하면 <b>PIN 변경</b>으로 바꾸세요.</p>' : '');
@@ -1970,13 +2112,13 @@
 
       var no = nextOrderNo();
       var sellerName = settings.seller.trim();
+      var payer = (sellerName ? sellerName : '셀러명') + pad(no.seq,3);
       $('#deposit').hidden = false;
       $('#deposit').innerHTML = '<h4>계좌이체 입금 안내</h4>'
         + '<div class="drow"><span>발주번호</span><b>'+no.no+'</b></div>'
         + '<div class="drow"><span>입금액</span><b>'+won(t.wholesale)+'원</b></div>'
-        + '<div class="drow"><span>입금자명</span><b>'+(sellerName?esc(sellerName):'셀러명')+pad(no.seq,3)+'</b></div>'
-        + '<div class="drow"><span>입금 계좌</span><b class="acctval">'+(settings.account ? esc(meta.revealAcct ? settings.account : maskAcct(settings.account)) : '미등록')+'</b></div>'
-        + '<div class="acctacts"><button data-act="accttoggle">'+(meta.revealAcct ? '숨기기' : '전체 보기')+'</button><button data-act="acctedit">'+(settings.account ? '계좌 변경' : '계좌 등록')+'</button></div>'
+        + '<div class="drow"><span>입금자명</span><b>'+esc(payer)+'</b></div>'
+        + acctBoxHTML({ amt:t.wholesale, no:no.no, payer:payer, edit:true })
         + '<p class="dnote">입금자명에 발주번호 뒤 3자리를 붙이면 입금 매칭이 됩니다. 입금 확인 후 정산 탭에서 상태를 올려 주세요.</p>';
 
       $('#cartTotals').hidden = false;
@@ -2022,7 +2164,7 @@
     var pool = c.hq - fixed;
     var unitHq = econ(BASE.retail, BASE.cost).hq;      // 기준 예시 1건 본사 몫(기준가 10만·원가 5만 → 30,000)
     var bep = (fixed > 0 && unitHq > 0) ? Math.ceil(fixed / unitHq) : 0;
-    return { c:c, p:p, fixed:fixed, poolPre:c.hq, pool:pool, kim:pool*KIM, hong:pool*HONG, bep:bep };
+    return { c:c, p:p, fixed:fixed, poolPre:c.hq, pool:pool, kim:pool*kimShare(), hong:pool*hongShare(), bep:bep };
   }
   function kpiHTML(k, v, s, cls, unit){
     return '<div class="kpi '+(cls||'')+'">'
@@ -2039,8 +2181,8 @@
     if(on){
       k += kpiHTML('본사 몫 합계 <span style="opacity:.7">고정비 전</span>', st.poolPre, '셀러 공급가 − 지사 몫 − 공급원가', '', '원')
         + kpiHTML('공동 수익 풀 <span style="opacity:.7">고정비 후</span>', st.pool, '월 고정비 '+won(st.fixed)+'원 차감', 'emerald', '원')
-        + kpiHTML('김강현 60%', st.kim, '공동 풀 × 60%', '', '원')
-        + kpiHTML('홍영성 40%', st.hong, '공동 풀 × 40%', '', '원')
+        + kpiHTML('김강현 '+kimPct()+'%', st.kim, '공동 풀 × '+kimPct()+'%', '', '원')
+        + kpiHTML('홍영성 '+hongPct()+'%', st.hong, '공동 풀 × '+hongPct()+'%', '', '원')
         + kpiHTML('지사(거점) 몫 <span style="opacity:.7">기준가 10%</span>', c.hub, '전시·보관·픽업·검수', '', '원');
     } else {
       k += kpiHTML('셀러 기본 마진 합계 <span style="opacity:.7">기준가 10%</span>', c.seller, '기준가 판매 시', '', '원');
@@ -2136,8 +2278,8 @@
     rows.push(['월 고정비','','','','','','','','',-settings.calc.fixed,'','','','']);
     var pool = c.hq - settings.calc.fixed;
     rows.push(['공동 수익 풀(고정비 후)','','','','','','','','',pool,'','','','']);
-    rows.push(['김강현 60%','','','','','','','','',Math.round(pool*KIM),'','','','']);
-    rows.push(['홍영성 40%','','','','','','','','',Math.round(pool*HONG),'','','','']);
+    rows.push(['김강현 '+kimPct()+'%','','','','','','','','',Math.round(pool*kimShare()),'','','','']);
+    rows.push(['홍영성 '+hongPct()+'%','','','','','','','','',Math.round(pool*hongShare()),'','','','']);
     var csv = '\uFEFF' + rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n');
     var blob = new Blob([csv], { type:'text/csv;charset=utf-8' });
     var url = URL.createObjectURL(blob);
@@ -2181,8 +2323,8 @@
       + '<div style="text-align:right"><div class="lbl">셀러 공급가 (기준가 90%)</div><div class="big" style="color:var(--emerald)">'+won(e.wholesale)+'<span style="font-size:14px;font-weight:700">원</span></div></div></div>'
       + '<div class="ribbon" style="margin-top:12px" role="img" aria-label="기준가 대비 구성">'+segsHTML(e)+'</div>'
       + '<div class="splitlist">'
-      +   '<div class="srow"><div class="lab"><i class="seg-hq"></i><div>본사 몫 (나머지)<small>공급가 − 지사 몫 − 공급원가 · 김 60 : 홍 40</small></div></div><div class="amt">'+won(e.hq)+'원</div></div>'
-      +   '<div class="srow" style="opacity:.9"><div class="lab" style="padding-left:15px"><div>ㄴ 김강현 60% / 홍영성 40%<small>1건 기준 정산</small></div></div><div class="amt" style="font-size:12.5px">'+won(e.hq*KIM)+' / '+won(e.hq*HONG)+'원</div></div>'
+      +   '<div class="srow"><div class="lab"><i class="seg-hq"></i><div>본사 몫 (나머지)<small>공급가 − 지사 몫 − 공급원가 · 김 '+kimPct()+' : 홍 '+hongPct()+'</small></div></div><div class="amt">'+won(e.hq)+'원</div></div>'
+      +   '<div class="srow" style="opacity:.9"><div class="lab" style="padding-left:15px"><div>ㄴ 김강현 '+kimPct()+'% / 홍영성 '+hongPct()+'%<small>1건 기준 정산</small></div></div><div class="amt" style="font-size:12.5px">'+won(e.hq*kimShare())+' / '+won(e.hq*hongShare())+'원</div></div>'
       +   '<div class="srow"><div class="lab"><i class="seg-hub"></i><div>지사(거점) 몫<small>기준가 10% · 전시·보관·픽업·검수</small></div></div><div class="amt">'+won(e.hub)+'원</div></div>'
       +   '<div class="srow"><div class="lab"><i class="seg-seller"></i><div>셀러 기본 마진<small>기준가 10% (기준가 판매 시) · 초과분은 셀러 몫 · 하위 추천 수당 0원</small></div></div><div class="amt">'+won(e.seller)+'원</div></div>'
       +   '<div class="srow total"><div class="lab"><i style="background:var(--seg-cost)"></i><div>공급원가 (매입원가)<small>기준가의 '+pctS(e.cost, e.retail)+'</small></div></div><div class="amt" style="color:var(--ink)">'+won(e.cost)+'원</div></div>'
@@ -2197,7 +2339,7 @@
     var bep = e.hq > 0 ? Math.ceil(c.fixed/e.hq) : Infinity;
     var gross = e.hq*c.volume;
     var pool = gross - c.fixed;
-    var kim = pool*KIM, hong = pool*HONG;
+    var kim = pool*kimShare(), hong = pool*hongShare();
     $('#volLabel').textContent = '월 '+won(c.volume)+'건 · 고정비 '+won(c.fixed)+'원';
     $('#monthOut').innerHTML =
         '<div class="splitlist" style="border-top:0;margin-top:0">'
@@ -2206,8 +2348,8 @@
       +   '<div class="srow total"><div class="lab"><div>공동 수익 풀<small>고정비 차감 후</small></div></div><div class="amt" style="color:'+(pool<0?'var(--danger)':'var(--emerald)')+'">'+won(pool)+'원</div></div>'
       + '</div>'
       + '<div class="cmp" style="margin-top:12px">'
-      +   '<div class="phase"><div class="ph"><h4>김강현 60%</h4><span class="tagline">'+(pool>=0?'정산 예정':'고정비 미충족')+'</span></div><div class="big num" style="font-family:var(--mono);font-size:22px;font-weight:800;letter-spacing:-.03em;color:'+(pool<0?'var(--danger)':'var(--ink)')+'">'+won(kim)+'<span style="font-size:12px">원</span></div></div>'
-      +   '<div class="phase"><div class="ph"><h4>홍영성 40%</h4><span class="tagline">'+(pool>=0?'정산 예정':'고정비 미충족')+'</span></div><div class="big num" style="font-family:var(--mono);font-size:22px;font-weight:800;letter-spacing:-.03em;color:'+(pool<0?'var(--danger)':'var(--ink)')+'">'+won(hong)+'<span style="font-size:12px">원</span></div></div>'
+      +   '<div class="phase"><div class="ph"><h4>김강현 '+kimPct()+'%</h4><span class="tagline">'+(pool>=0?'정산 예정':'고정비 미충족')+'</span></div><div class="big num" style="font-family:var(--mono);font-size:22px;font-weight:800;letter-spacing:-.03em;color:'+(pool<0?'var(--danger)':'var(--ink)')+'">'+won(kim)+'<span style="font-size:12px">원</span></div></div>'
+      +   '<div class="phase"><div class="ph"><h4>홍영성 '+hongPct()+'%</h4><span class="tagline">'+(pool>=0?'정산 예정':'고정비 미충족')+'</span></div><div class="big num" style="font-family:var(--mono);font-size:22px;font-weight:800;letter-spacing:-.03em;color:'+(pool<0?'var(--danger)':'var(--ink)')+'">'+won(hong)+'<span style="font-size:12px">원</span></div></div>'
       + '</div>'
       + '<div class="subblock">'
       +   '<div class="r"><span>손익분기</span><b>'+(isFinite(bep)? won(bep)+'건' : '—')+'</b></div>'
@@ -2220,7 +2362,7 @@
     var vols = [100,300,600,1000];
     var data = vols.map(function(v){
       var g = e.hq*v, p = g - c.fixed;
-      return { v:v, gross:g, pool:p, kim:p>0?p*KIM:0, hong:p>0?p*HONG:0 };
+      return { v:v, gross:g, pool:p, kim:p>0?p*kimShare():0, hong:p>0?p*hongShare():0 };
     });
     var maxPool = Math.max(1, Math.max.apply(null, data.map(function(d){ return Math.max(0,d.pool); })));
     var W = 340, H = 200, top = 24, bottom = 38, left = 8, right = 8;
@@ -2230,7 +2372,7 @@
     data.forEach(function(d, i){
       var x = left + slot*i + (slot-bw)/2;
       var hp = d.pool > 0 ? (d.pool/maxPool)*plotH : 0;
-      var hKim = hp*KIM, hHong = hp*HONG, base = H-bottom;
+      var hKim = hp*kimShare(), hHong = hp*hongShare(), base = H-bottom;
       bars += '<rect x="'+x+'" y="'+(base-hKim)+'" width="'+bw+'" height="'+Math.max(hKim,0)+'" rx="3" fill="var(--seg-hub)"/>';
       bars += '<rect x="'+x+'" y="'+(base-hKim-hHong)+'" width="'+bw+'" height="'+Math.max(hHong,0)+'" rx="3" fill="var(--seg-seller)"/>';
       if(d.pool <= 0) bars += '<rect x="'+x+'" y="'+(base-2)+'" width="'+bw+'" height="2" rx="1" fill="var(--danger)"/>';
@@ -2436,8 +2578,9 @@
       +   '<div><span>발주번호</span><b>'+no.no+'</b></div>'
       +   '<div><span>입금액</span><b>'+won(total)+'원</b></div>'
       +   '<div><span>기본 마진 (기준가 판매 시)</span><b style="color:var(--emerald)">'+won(profit)+'원</b></div>'
-      +   (settings.account ? '<div><span>입금 계좌</span><b style="font-size:11px">'+esc(maskAcct(settings.account))+'</b></div>' : '')
+      +   (settings.account ? '' : '<div><span>입금 계좌</span><b style="color:var(--danger)">미등록</b></div>')
       + '</div>'
+      + acctBoxHTML({ amt:total, no:no.no, payer:seller+pad(no.seq,3) })
       + '<p class="dnote">입금자명은 <b>'+esc(seller)+pad(no.seq,3)+'</b>로 안내하세요. 입금이 확인되면 정산 탭에서 <b>입금확인 처리</b>를 누르면 됩니다. 최종 판매가는 셀러가 자유롭게 정하고, 기준가보다 더 받은 금액은 전액 셀러 수익입니다.</p>'
       + '<div class="acts"><button class="btn ghost" data-act="closesheet">계속 발주</button><button class="btn dark" data-act="gotodash">정산 탭으로</button></div>'
     );
@@ -2605,6 +2748,9 @@
       case 'synctest': testConn(); break;
       case 'syncsave': saveSync(); break;
       case 'syncclear': clearSync(); break;
+      case 'copyacct': copyAccount(el, false); break;
+      case 'copyacctamt': copyAccount(el, true); break;
+      case 'splitsave': saveSplit(); break;
       case 'acctedit': openAcctSheet(); break;
       case 'acctsave': saveAcct(); break;
       case 'accttoggle': toggleAcctReveal(); break;
