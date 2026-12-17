@@ -1578,9 +1578,7 @@
     /* 복사를 한 번 시도하고, 결과와 상관없이 보낼 주소를 화면에 보여 줍니다.
        (모바일 앱 화면은 클립보드를 막아 두는 경우가 있어, 주소를 길게 눌러 직접 복사할 수 있게 함) */
     copyText(link).then(function(ok){
-      openSheet(inviteSheetHTML(link, ok));
-      if(ok) toast('원클릭 초대 링크를 복사했습니다 — 카톡에 붙여넣어 보내세요');
-      else toast('아래 주소를 길게 눌러 복사해 주세요');
+      openSheet(inviteSheetHTML(link, ok));   /* 안내 문구는 시트 안에 함께 보여 줍니다(토스트가 주소를 가리지 않게) */
       if(!ok){
         var box = $('#inviteLinkBox');
         if(box){
