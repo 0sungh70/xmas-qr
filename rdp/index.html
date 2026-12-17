@@ -1182,6 +1182,10 @@
      ========================================================= */
   var syncing = false, syncTimer = null, syncState = 'idle';
   var BACKUP_WARN_MS = 7 * 24 * 3600 * 1000;
+  /* 피클 미니앱 화면(iframe)은 외부 서버(Apps Script)와 통신할 수 없습니다.
+     연결 설정은 그대로 두고, 동기화 시도·실패 배지만 피해서 안내합니다. */
+  var EMBED = false;
+  try{ EMBED = (window.top !== window); }catch(e){ EMBED = true; }
 
   function fmtWhen(ts){
     if(!ts) return '없음';
@@ -1335,7 +1339,7 @@
     toast('공용 장부의 내부 배분율을 받았습니다 — 김강현 ' + kimPct() + ' : 홍영성 ' + hongPct());
   }
   function pushSettingsRecord(){
-    if(!meta.syncUrl || !meta.syncToken) return;
+    if(!meta.syncUrl || !meta.syncToken || EMBED) return;
     var rev = (Number(meta.settingsRev) || 0) + 1;
     var rec = { uid:SETTINGS_UID, kind:'settings', rev:rev, updatedAt:Date.now(), deleted:false,
                 json:{ splitKim: kimPct() }, by: deviceLabel() };
@@ -1364,6 +1368,12 @@
   }
   function syncNow(reason){
     if(!meta.syncUrl){ if(reason === 'manual') openSyncSheet(); return; }
+    if(EMBED){
+      syncState = 'embedded'; renderSysbar();
+      if(activeTab === 'data') renderSyncBox();
+      if(reason === 'manual') toast('이 화면(피클 미니앱)은 외부 서버와 통신이 막혀 있어 동기화되지 않습니다 — 휴대폰 브라우저나 설치형 앱에서 열어 주세요');
+      return;
+    }
     if(syncing) return;
     if(!navigator.onLine){ syncState = 'offline'; renderSysbar(); if(reason==='manual') toast('인터넷이 없습니다. 연결되면 자동으로 다시 맞춥니다'); return; }
     syncing = true; syncState = 'sync'; renderSysbar();
@@ -1392,6 +1402,7 @@
       : '<span class="pill"><i></i>이 기기 저장</span>';
     var sync;
     if(!meta.syncUrl) sync = '<button class="pill clickable" data-act="syncsetup">＋ 공용 장부 연결</button>';
+    else if(EMBED) sync = '<span class="pill warn" title="피클 미니앱 화면은 외부 서버와 통신할 수 없습니다"><i></i>동기화는 브라우저·앱에서</span>';
     else if(syncState === 'sync') sync = '<span class="pill warn"><i></i>동기화 중…</span>';
     else if(syncState === 'error') sync = '<button class="pill bad clickable" data-act="syncnow">동기화 실패 · 다시</button>';
     else if(syncState === 'offline') sync = '<button class="pill warn clickable" data-act="syncnow">오프라인 · 나중에</button>';
@@ -1426,6 +1437,7 @@
       + '<button class="btn ghost" data-act="syncsetup">설정 변경</button></div>'
       + '<div class="actsrow" style="margin-top:8px"><button class="btn primary block" data-act="copyinvite">원클릭 초대 링크 복사 (카톡으로 보내기)</button></div>'
       + (meta.syncAuto ? '<p class="dnote">앱을 열면 <b>자동으로 기본 공용 장부에 연결</b>됩니다(입력·클릭 없음). 이 기기만 쓰려면 위 [설정 변경] → [연결 해제]를 누르세요. 해제한 기기는 다시 열어도 자동 연결되지 않습니다.</p>' : '')
+      + (EMBED ? '<p class="dnote"><b>지금은 피클 미니앱 화면입니다.</b> 미니앱 화면은 외부 서버 통신이 막혀 있어 동기화가 잠시 멈춥니다. 휴대폰 브라우저(앱 주소)나 홈 화면에 설치한 앱으로 열면 자동으로 동기화됩니다.</p>' : '')
       + '<p class="dnote">받은 사람은 링크를 누르기만 하면 주소·토큰을 넣지 않고 바로 같은 장부에 연결됩니다. 링크에는 열쇠(토큰)가 들어 있으니 신뢰하는 사람에게만 보내 주세요.</p>'
       + '<p class="dnote">입금확인·출고처리·발주 등록은 저장과 동시에 공용 장부로 보냅니다. 잠시 뒤 다른 기기에서도 같은 내용이 보입니다.</p>';
   }
@@ -2968,7 +2980,7 @@
     applySyncFromHash();
     window.addEventListener('hashchange', function(){ applySyncFromHash(); });
 
-    if(meta.syncUrl){
+    if(meta.syncUrl && !EMBED){
       syncNow('load');
       setInterval(function(){
         if(document.visibilityState === 'visible' && meta.syncUrl) syncNow('auto');
