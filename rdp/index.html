@@ -716,7 +716,7 @@
 
   <footer>
     <b>지역 유통 플랫폼 · 도매 발주<span id="footModel"></span></b><br>
-    v1.1.7 · 셀러 첫 화면 정리(상단 안내를 셀러용 한 줄로 간소화) · 발주서·발주 완료 시트에 입금 계좌(새마을금고) 전체 번호와 [계좌 복사] 버튼 · 새 버전이 나오면 화면이 자동으로 최신본으로 바뀝니다.
+    v1.1.8 · 원클릭 초대 링크(공용 장부 연결 주소·토큰을 한 번에) · 04 장부 관리에서 [원클릭 초대 링크 복사] · 링크로 들어오면 자동 연결 후 주소창에서 열쇠 정보를 즉시 지움 · 새 버전이 나오면 화면이 자동으로 최신본으로 바뀝니다.
   </footer>
 </div>
 
@@ -1390,6 +1390,8 @@
       + '<div class="actsrow"><button class="btn primary" data-act="syncnow">지금 동기화</button>'
       + '<button class="btn ghost" data-act="synctest">연결 테스트</button>'
       + '<button class="btn ghost" data-act="syncsetup">설정 변경</button></div>'
+      + '<div class="actsrow" style="margin-top:8px"><button class="btn primary block" data-act="copyinvite">원클릭 초대 링크 복사 (카톡으로 보내기)</button></div>'
+      + '<p class="dnote">받은 사람은 링크를 누르기만 하면 주소·토큰을 넣지 않고 바로 같은 장부에 연결됩니다. 링크에는 열쇠(토큰)가 들어 있으니 신뢰하는 사람에게만 보내 주세요.</p>'
       + '<p class="dnote">입금확인·출고처리·발주 등록은 저장과 동시에 공용 장부로 보냅니다. 잠시 뒤 다른 기기에서도 같은 내용이 보입니다.</p>';
   }
   function renderBackupBox(){
@@ -1476,6 +1478,8 @@
       +   '<button class="btn ghost" data-act="synctest">연결 테스트</button>'
       +   '<button class="btn primary" data-act="syncsave">저장하고 동기화</button>'
       + '</div>'
+      + (meta.syncUrl ? '<div style="margin-top:10px"><button class="btn primary block" data-act="copyinvite">원클릭 초대 링크 복사</button></div>'
+        + '<p class="dnote">이 링크를 카톡으로 보내면 상대는 주소·토큰 입력 없이 한 번에 연결됩니다. 링크에는 공용 장부 열쇠가 들어 있으니 신뢰하는 사람에게만 보내세요.</p>' : '')
       + (meta.syncUrl ? '<div style="margin-top:10px"><button class="btn danger block" data-act="syncclear">연결 해제 (이 기기만 사용)</button></div>' : '')
       + '<p class="dnote">토큰은 공용 장부를 아는 사람만 쓰도록 하는 비밀번호 역할입니다. 같이 쓰는 사람에게만 알려 주세요. 연결 해제해도 이 기기의 장부는 남습니다.</p>'
     );
@@ -1534,6 +1538,67 @@
         renderSysbar(); if(activeTab === 'data') renderDataTab();
         toast('공용 장부 연결을 해제했습니다');
       });
+  }
+  /* ---------------- v1.1.8 : 원클릭 초대 링크 (#sync=…) ----------------
+     주소 뒤에 #sync=<base64url(JSON)> 로 연결 정보를 붙여 보냅니다.
+     · 프래그먼트(#)는 서버·프록시 로그에 남지 않습니다.
+     · 링크로 들어온 기기는 즉시 저장하고, 주소창의 #sync=… 는 바로 지웁니다. */
+  function appBaseUrl(){
+    try{
+      if((location.protocol === 'https:' || location.protocol === 'http:') && location.hostname){
+        return location.origin + location.pathname;
+      }
+    }catch(e){}
+    return 'https://0sungh70.github.io/xmas-qr/rdp/index.html';
+  }
+  function syncInviteLink(){
+    if(!meta.syncUrl || !meta.syncToken) return '';
+    var enc = b64e(JSON.stringify({ v:1, u:meta.syncUrl, t:meta.syncToken }))
+      .replace(/\+/g, '-').replace(/\//g, '_');   // base64url (패딩은 그대로 둠)
+    return appBaseUrl() + '#sync=' + enc;
+  }
+  function copyInviteLink(){
+    if(!meta.syncUrl || !meta.syncToken){ toast('먼저 공용 장부를 연결해 주세요'); return; }
+    var link = syncInviteLink();
+    if(!link){ toast('초대 링크를 만들지 못했습니다'); return; }
+    copyText(link).then(function(ok){
+      if(ok){ toast('원클릭 초대 링크를 복사했습니다 — 카톡에 붙여넣어 보내세요'); return; }
+      openSheet(
+        '<button class="iconbtn closeX" data-act="closesheet" aria-label="닫기">'+ICON.close+'</button>'
+        + '<h3 id="sheetTitle">원클릭 초대 링크</h3>'
+        + '<p class="lead">아래 주소를 길게 눌러 복사한 뒤 카톡으로 보내세요. 받은 사람은 누르기만 하면 공용 장부에 연결됩니다.</p>'
+        + '<div class="previewbox"><div style="word-break:break-all; font-size:12px; font-family:var(--mono,monospace)">'+esc(link)+'</div></div>'
+        + '<p class="dnote" style="user-select:text">이 주소에는 공용 장부 열쇠(토큰)가 들어 있습니다. 신뢰하는 사람에게만 보내 주세요.</p>'
+      );
+    });
+  }
+  function applySyncFromHash(){
+    var hash = '';
+    try{ hash = String(location.hash || ''); }catch(e){ return false; }
+    if(hash.indexOf('#sync=') !== 0) return false;
+    var val = hash.slice(6);
+    var data = null;
+    try{
+      var json = b64d(val.replace(/-/g, '+').replace(/_/g, '/'));
+      if(json) data = JSON.parse(json);
+    }catch(e){ data = null; }
+    if(!data){
+      try{ data = JSON.parse(decodeURIComponent(val)); }catch(e2){ data = null; }
+    }
+    /* 주소창에서 열쇠 정보를 즉시 지웁니다 (재공유·기록 노출 방지) */
+    try{ history.replaceState(null, '', location.href.split('#')[0]); }catch(e){}
+    if(!data || typeof data.u !== 'string' || data.u.indexOf('https://script.google.com/') !== 0){
+      toast('초대 링크를 읽지 못했습니다 — 04 장부 관리에서 주소와 토큰을 직접 넣어 주세요');
+      return false;
+    }
+    meta.syncUrl = data.u;
+    meta.syncToken = (typeof data.t === 'string') ? data.t : '';
+    saveMeta();
+    if($('#sysbar')) renderSysbar();
+    if(activeTab === 'data') renderDataTab();
+    toast('공용 장부에 자동 연결되었습니다');
+    setTimeout(function(){ syncNow('load'); }, 500);
+    return true;
   }
   function saveAcct(){
     var sheetEl = $('#sheet');
@@ -2750,6 +2815,7 @@
       case 'syncnow': syncNow('manual'); break;
       case 'synctest': testConn(); break;
       case 'syncsave': saveSync(); break;
+      case 'copyinvite': copyInviteLink(); break;
       case 'syncclear': clearSync(); break;
       case 'copyacct': copyAccount(el, false); break;
       case 'copyacctamt': copyAccount(el, true); break;
@@ -2845,6 +2911,9 @@
       try{ fi.value = ''; }catch(e){}
       handleImportFile(f);
     });
+
+    applySyncFromHash();
+    window.addEventListener('hashchange', function(){ applySyncFromHash(); });
 
     if(meta.syncUrl){
       syncNow('load');
