@@ -381,6 +381,9 @@
   .previewbox{margin-top:10px; background:var(--surface-2); border-radius:10px; padding:10px 11px; display:grid; gap:4px}
   .previewbox div{display:flex; justify-content:space-between; gap:8px; font-size:11.5px; color:var(--muted)}
   .previewbox b{font-family:var(--mono); color:var(--ink)}
+  .linkbox{margin-top:10px; background:var(--surface-2); border:1px solid var(--line); border-radius:10px; padding:11px 12px;
+    font-family:var(--mono); font-size:11.5px; line-height:1.55; color:var(--ink);
+    word-break:break-all; overflow-wrap:anywhere; user-select:all; -webkit-user-select:all; -webkit-touch-callout:default}
   .copytxt{
     width:100%; min-height:180px; resize:vertical; border:1px solid var(--line-strong); border-radius:10px;
     padding:11px; font-family:var(--mono); font-size:11.5px; line-height:1.55; background:var(--surface-2); color:var(--ink);
@@ -1557,19 +1560,33 @@
       .replace(/\+/g, '-').replace(/\//g, '_');   // base64url (패딩은 그대로 둠)
     return appBaseUrl() + '#sync=' + enc;
   }
+  function inviteSheetHTML(link, copied){
+    return '<button class="iconbtn closeX" data-act="closesheet" aria-label="닫기">'+ICON.close+'</button>'
+      + '<h3 id="sheetTitle">원클릭 초대 링크</h3>'
+      + '<p class="lead">'+(copied
+          ? '링크를 <b>복사했습니다</b>. 카톡에 붙여넣어 보내면 받은 사람은 누르기만 하면 공용 장부에 연결됩니다.'
+          : '아래 주소를 <b>길게 눌러 선택 → 복사</b>한 뒤 카톡으로 보내세요. 받은 사람은 누르기만 하면 연결됩니다.')+'</p>'
+      + '<div class="linkbox" id="inviteLinkBox">'+esc(link)+'</div>'
+      + (copied ? '' : '<div class="acts"><button class="btn ghost" data-act="copyinvite">다시 복사 시도</button></div>')
+      + '<p class="dnote">이 주소에는 공용 장부 열쇠(토큰)가 들어 있습니다. 신뢰하는 사람에게만 보내 주세요.</p>'
+      + '<div class="acts"><button class="btn primary" data-act="closesheet">닫기</button></div>';
+  }
   function copyInviteLink(){
     if(!meta.syncUrl || !meta.syncToken){ toast('먼저 공용 장부를 연결해 주세요'); return; }
     var link = syncInviteLink();
     if(!link){ toast('초대 링크를 만들지 못했습니다'); return; }
+    /* 복사를 한 번 시도하고, 결과와 상관없이 보낼 주소를 화면에 보여 줍니다.
+       (모바일 앱 화면은 클립보드를 막아 두는 경우가 있어, 주소를 길게 눌러 직접 복사할 수 있게 함) */
     copyText(link).then(function(ok){
-      if(ok){ toast('원클릭 초대 링크를 복사했습니다 — 카톡에 붙여넣어 보내세요'); return; }
-      openSheet(
-        '<button class="iconbtn closeX" data-act="closesheet" aria-label="닫기">'+ICON.close+'</button>'
-        + '<h3 id="sheetTitle">원클릭 초대 링크</h3>'
-        + '<p class="lead">아래 주소를 길게 눌러 복사한 뒤 카톡으로 보내세요. 받은 사람은 누르기만 하면 공용 장부에 연결됩니다.</p>'
-        + '<div class="previewbox"><div style="word-break:break-all; font-size:12px; font-family:var(--mono,monospace)">'+esc(link)+'</div></div>'
-        + '<p class="dnote" style="user-select:text">이 주소에는 공용 장부 열쇠(토큰)가 들어 있습니다. 신뢰하는 사람에게만 보내 주세요.</p>'
-      );
+      openSheet(inviteSheetHTML(link, ok));
+      if(ok) toast('원클릭 초대 링크를 복사했습니다 — 카톡에 붙여넣어 보내세요');
+      else toast('아래 주소를 길게 눌러 복사해 주세요');
+      if(!ok){
+        var box = $('#inviteLinkBox');
+        if(box){
+          try{ var r = document.createRange(); r.selectNodeContents(box); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); }catch(e){}
+        }
+      }
     });
   }
   function applySyncFromHash(){
