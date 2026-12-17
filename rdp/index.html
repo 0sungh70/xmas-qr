@@ -515,9 +515,7 @@
       <span class="phase-badge"><i></i>1단계 · 셀러 도매 선결제</span>
     </div>
     <div class="sysbar" id="sysbar"></div>
-    <p class="lede" id="hdrLede">셀러는 <b>도매가(기준가의 90%)로 먼저 결제</b>하고 최종 판매가는 스스로 정해 팝니다. 기준가 그대로 팔면 10%가 기본 마진이고, 더 비싸게 팔면 초과분은 전액 셀러 수익입니다. 본사 정산은 <b>02 탭 PIN</b>을 풀어야 보입니다.</p>
-    <div class="ribbon big" id="hdrRibbon" role="img" aria-label="기준가 10만 원 기준 구성"></div>
-    <ul class="legend" id="hdrLegend"></ul>
+    <p class="lede" id="hdrLede">도매 공급가(기준가 90%) 선결제 후, 최종 판매가는 셀러가 자유롭게 정합니다. 기준가 판매 시 10% 기본 마진, 추가 인상분은 전액 셀러 수익입니다.</p>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="운영 화면">
@@ -718,7 +716,7 @@
 
   <footer>
     <b>지역 유통 플랫폼 · 도매 발주<span id="footModel"></span></b><br>
-    v1.1.6 · 공동 수익 풀 기본 김강현 70 : 홍영성 30 (본사 PIN 화면에서 비율 조정·저장 가능) · 발주서·발주 완료 시트에서 입금 계좌(새마을금고) 전체 번호를 바로 보여 주고 [계좌 복사]·[입금액·계좌 함께 복사] 버튼 추가 · 03 설정 탭은 기존 마스킹 정책 유지.
+    v1.1.7 · 셀러 첫 화면 정리(상단 안내를 셀러용 한 줄로 간소화) · 발주서·발주 완료 시트에 입금 계좌(새마을금고) 전체 번호와 [계좌 복사] 버튼 · 새 버전이 나오면 화면이 자동으로 최신본으로 바뀝니다.
   </footer>
 </div>
 
@@ -1811,36 +1809,25 @@
     return '<span class="seg seg-cost" style="flex:'+Math.max(e.retail - e.seller,0)+' 0 0"></span>'
          + '<span class="seg seg-seller" style="flex:'+Math.max(e.seller,0)+' 0 0"></span>';
   }
-  var LEDE_LOCKED = '셀러는 <b>도매가(기준가의 90%)로 먼저 결제</b>하고 최종 판매가는 스스로 정해 팝니다. 기준가 그대로 팔면 10%가 기본 마진이고, 더 비싸게 팔면 초과분은 전액 셀러 수익입니다. 하위 추천 수당은 0원인 단층 구조입니다. 본사 정산은 <b>02 탭 PIN</b>을 풀어야 보입니다.';
-  function ledeOpen(){
-    return '기준 단가(사진 속 단가)의 <b>10%는 지사(거점)</b>, <b>10%는 셀러 기본 마진</b>(공급가 = 기준가 90%)이고, <b>나머지는 본사 몫</b>입니다. 본사 몫 = 셀러 공급가 − 지사 몫 − 공급원가(기준가 70% 이하)이고, 그 안을 <b>김강현 ' + kimPct() + ' : 홍영성 ' + hongPct() + '</b> 공동 수익 풀로 나눕니다. 셀러는 최종 판매가를 자율 책정합니다.';
-  }
+  /* v1.1.7 — 상단 헤더는 셀러·외부인이 보는 첫 화면입니다.
+     원가·본사 몫·지사 몫·공동 수익 풀(김:홍 배분율)·4분할 막대바는 헤더에서 완전히 제거하고,
+     셀러에게 필요한 안내 한 줄만 남깁니다. 내부 구조는 02 탭 PIN 해제 화면 안에서만 그립니다. */
+  var LEDE_SELLER = '도매 공급가(기준가 90%) 선결제 후, 최종 판매가는 셀러가 자유롭게 정합니다. 기준가 판매 시 10% 기본 마진, 추가 인상분은 전액 셀러 수익입니다.';
   function renderHeader(){
-    var e = econ(BASE.retail, BASE.cost), on = hqUnlocked();
-    var lgK = $('#legendKim'), lgH = $('#legendHong');
-    if(lgK) lgK.textContent = '김강현 ' + kimPct() + '%';
-    if(lgH) lgH.textContent = '홍영성 ' + hongPct() + '%';
-    var lede = $('#hdrLede'), ribbon = $('#hdrRibbon'), legend = $('#hdrLegend'), fm = $('#footModel');
-    if(lede) lede.innerHTML = on ? ledeOpen() : LEDE_LOCKED;
-    if(ribbon){
-      ribbon.hidden = !on;
-      ribbon.innerHTML = on ? segsHTML(e) : '';
-      ribbon.setAttribute('aria-label', on
-        ? '기준가 10만 원 기준 — 공급원가 '+won(e.cost)+'원, 본사 몫 '+won(e.hq)+'원, 지사 '+won(e.hub)+'원, 셀러 기본 마진 '+won(e.seller)+'원'
-        : '수익 배분 구성 비공개 (본사 PIN 잠금)');
+    var on = hqUnlocked();
+    var lede = $('#hdrLede'), fm = $('#footModel');
+    if(lede && lede.innerHTML !== LEDE_SELLER) lede.textContent = LEDE_SELLER;
+    if(fm) fm.textContent = '';
+    // 남아 있을 수 있는 헤더 막대바·범례는 항상 비워 둡니다(구버전 마크업 대비)
+    var ribbon = $('#hdrRibbon'), legend = $('#hdrLegend');
+    if(ribbon){ ribbon.hidden = true; ribbon.innerHTML = ''; }
+    if(legend){ legend.hidden = true; legend.innerHTML = ''; }
+    // 03 탭 그래프 범례는 PIN 해제 상태에서만 채웁니다
+    if(on){
+      var lgK = $('#legendKim'), lgH = $('#legendHong');
+      if(lgK) lgK.textContent = '김강현 ' + kimPct() + '%';
+      if(lgH) lgH.textContent = '홍영성 ' + hongPct() + '%';
     }
-    if(legend){
-      legend.hidden = !on;
-      legend.innerHTML = on ? [
-        ['seg-cost','공급원가', e.cost],
-        ['seg-hq','본사 몫', e.hq],
-        ['seg-hub','지사 몫', e.hub],
-        ['seg-seller','셀러 기본 마진', e.seller]
-      ].map(function(x){
-        return '<li><i class="'+x[0]+'"></i>'+x[1]+' <b class="num" style="color:var(--ink-2);font-family:var(--mono)">'+won(x[2])+'원</b> <span style="opacity:.75">'+pctS(x[2], e.retail)+'</span></li>';
-      }).join('') : '';
-    }
-    if(fm) fm.textContent = on ? ' & 기준가 10% 지사 · 10% 셀러 · 나머지 본사' : '';
   }
 
   /* =========================================================
@@ -2018,8 +2005,15 @@
       return;
     }
     var unitHq = econ(BASE.retail, BASE.cost).hq;
+    var baseE = econ(BASE.retail, BASE.cost);
     box.innerHTML =
-        '<div class="splitlist" style="border-top:0;margin-top:0">'
+        '<div class="subblock" style="margin-top:0">'
+      +   '<div class="r" style="display:block"><span style="display:block;font-weight:800;color:var(--ink)">수익 구조 요약 <span style="font-weight:600;color:var(--muted);font-size:11px">본사 전용 · 참고 기준가 '+won(baseE.retail)+'원 기준</span></span>'
+      +     '<div class="ribbon" style="margin-top:9px" role="img" aria-label="기준가 대비 구성(본사 전용)">'+segsHTML(baseE)+'</div>'
+      +     '<p class="dnote" style="margin-top:8px">기준 단가의 <b>10%는 지사(거점)</b>, <b>10%는 셀러 기본 마진</b>(공급가 = 기준가 90%)이고 <b>나머지는 본사 몫</b>입니다. 본사 몫 = 셀러 공급가 − 지사 몫 − 공급원가(기준가 70% 이하)이고, 그 안을 <b>김강현 '+kimPct()+' : 홍영성 '+hongPct()+'</b> 공동 수익 풀로 나눕니다.</p>'
+      +   '</div>'
+      + '</div>'
+      + '<div class="splitlist" style="border-top:0;margin-top:12px">'
       +   '<div class="srow"><div class="lab"><i class="seg-hq"></i><div>본사 몫 합계<small>셀러 공급가 − 지사 몫 − 공급원가 · 고정비 차감 전 · 확정 '+st.c.count+'건</small></div></div><div class="amt">'+won(st.poolPre)+'원</div></div>'
       +   '<div class="srow"><div class="lab"><i class="seg-cost"></i><div>월 고정비<small>거점 운영·셀러 교육·기타</small></div></div><div class="amt">−'+won(st.fixed)+'원</div></div>'
       +   '<div class="srow total"><div class="lab"><div>공동 수익 풀<small>본사 몫 − 고정비 · 김강현 '+kimPct()+' : 홍영성 '+hongPct()+'</small></div></div><div class="amt" style="color:'+(st.pool<0?'var(--danger)':'var(--emerald)')+'">'+won(st.pool)+'원</div></div>'
@@ -2876,12 +2870,30 @@
 
   init();
 
-  /* 설치형 앱(PWA) 서비스 워커 — https(또는 로컬)에서만, 미니앱 안에서는 조용히 건너뜀 */
+  /* 설치형 앱(PWA) 서비스 워커 — https(또는 로컬)에서만, 미니앱 안에서는 조용히 건너뜀
+     v1.1.7 : 새 버전이 올라오면 스스로 내려받아 바로 교체하고, 화면을 한 번 새로 고칩니다. */
   (function(){
     var secure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
     if('serviceWorker' in navigator && secure && window.top === window){
+      var swReloaded = false;
+      if(navigator.serviceWorker.controller){
+        navigator.serviceWorker.addEventListener('controllerchange', function(){
+          if(swReloaded) return;
+          swReloaded = true;
+          try{ location.reload(); }catch(e){}
+        });
+      }
       window.addEventListener('load', function(){
-        try{ navigator.serviceWorker.register('sw.js').catch(function(){}); }catch(e){}
+        try{
+          navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function(reg){
+            try{ reg.update(); }catch(e){}
+            setInterval(function(){ try{ reg.update(); }catch(e){} }, 30 * 60 * 1000);
+          }).catch(function(){});
+        }catch(e){}
+      });
+      document.addEventListener('visibilitychange', function(){
+        if(document.visibilityState !== 'visible') return;
+        try{ navigator.serviceWorker.getRegistration().then(function(reg){ if(reg) reg.update(); }); }catch(e){}
       });
     }
   })();
