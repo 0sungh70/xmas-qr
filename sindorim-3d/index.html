@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>신도림 테크노마트 1층 쇼룸 · 3D 미리보기</title>
+<style>
+  :root {
+    --bg: #f6f2eb;
+    --panel: rgba(255, 255, 255, 0.92);
+    --ink: #1e242b;
+    --muted: #5b6470;
+    --orange: #ff6f0f;
+    --navy: #0f2342;
+    --border: rgba(30, 36, 43, 0.1);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    color: var(--ink);
+  }
+  #canvas-wrap { position: fixed; inset: 0; touch-action: none; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  .top-bar {
+    position: fixed; top: 14px; left: 14px; right: 14px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    pointer-events: none; z-index: 10;
+  }
+  .brand-card {
+    pointer-events: auto;
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 14px;
+    box-shadow: 0 8px 24px rgba(15, 35, 66, 0.08);
+    max-width: 320px;
+  }
+  .brand-badge {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    color: #fff; background: var(--orange); border-radius: 999px;
+    padding: 2px 8px; margin-bottom: 4px; letter-spacing: 0.2px;
+  }
+  .brand-title { font-size: 15px; font-weight: 800; color: var(--navy); line-height: 1.25; }
+  .brand-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  .toggles {
+    pointer-events: auto;
+    display: flex; flex-direction: column; gap: 6px; align-items: flex-end;
+  }
+  .tgl {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    backdrop-filter: blur(10px);
+    color: var(--ink);
+    font-size: 12px; font-weight: 700;
+    padding: 8px 12px; border-radius: 999px; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(15, 35, 66, 0.08);
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+  .tgl.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .tgl.orange.active { background: var(--orange); color: #fff; border-color: var(--orange); }
+
+  .info-card {
+    position: fixed; left: 14px; bottom: 82px; z-index: 10;
+    background: var(--panel); backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 14px;
+    padding: 10px 14px; max-width: 330px;
+    box-shadow: 0 8px 24px rgba(15, 35, 66, 0.09);
+  }
+  .info-title { font-size: 13px; font-weight: 800; color: var(--navy); }
+  .info-desc { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+
+  .bottom-dock {
+    position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+    z-index: 10;
+    display: flex; gap: 6px; padding: 6px;
+    background: var(--panel); backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 999px;
+    box-shadow: 0 10px 28px rgba(15, 35, 66, 0.12);
+    max-width: calc(100vw - 20px);
+    overflow-x: auto;
+  }
+  .view-btn {
+    border: none; background: transparent; color: var(--muted);
+    font-size: 12px; font-weight: 700; padding: 8px 12px;
+    border-radius: 999px; cursor: pointer; white-space: nowrap;
+    transition: all 0.16s ease;
+  }
+  .view-btn.active { background: var(--orange); color: #fff; }
+  .hint {
+    position: fixed; right: 14px; bottom: 82px; z-index: 9;
+    font-size: 11px; color: var(--muted);
+    background: rgba(255,255,255,0.78); padding: 5px 10px; border-radius: 999px;
+    border: 1px solid var(--border); pointer-events: none;
+  }
+  @media (max-width: 640px) {
+    .hint { display: none; }
+    .info-card { right: 14px; max-width: none; bottom: 72px; }
+    .brand-title { font-size: 13.5px; }
+    .brand-card { max-width: 215px; padding: 8px 11px; }
+  }
+</style>
+</head>
+<body>
+<div id="canvas-wrap"></div>
+
+<div class="top-bar">
+  <div class="brand-card">
+    <span class="brand-badge">3D 쇼룸 시뮬레이션</span>
+    <div class="brand-title">신도림 테크노마트 1층(2칸)</div>
+    <div class="brand-sub">서울 구로구 새말로 97 · 에스컬레이터 옆 개방형 코너</div>
+  </div>
+  <div class="toggles">
+    <button id="btn-kiosk" class="tgl orange active">55" 키오스크 ON</button>
+    <button id="btn-light" class="tgl">따뜻한 저녁 조명</button>
+  </div>
+</div>
+
+<div class="info-card" id="info-card">
+  <div class="info-title" id="info-title">전체 쇼룸 뷰</div>
+  <div class="info-desc" id="info-desc">실제 현장 사진의 기둥·골드 선반·서랍장·상담 테이블·바닥 콘센트 배치를 바탕으로 구성한 3D 개념 모델입니다.</div>
+</div>
+
+<div class="hint">드래그: 회전 · 휠/핀치: 확대</div>
+
+<div class="bottom-dock">
+  <button class="view-btn active" data-view="overview">전체 뷰</button>
+  <button class="view-btn" data-view="counter">① 픽업 카운터</button>
+  <button class="view-btn" data-view="shelves">② 쇼룸 선반</button>
+  <button class="view-btn" data-view="desk">③ 상담 데스크</button>
+  <button class="view-btn" data-view="kiosk">④ 55" 키오스크</button>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const VIEWS = {
+  overview: {
+    pos: [5.6, 3.6, 6.2], target: [0.0, 0.9, 0.0],
+    title: '전체 쇼룸 뷰',
+    desc: '신도림 테크노마트 1층(2칸)의 실제 가구·기둥·매립 콘센트를 유지한 화이트·우드·오렌지 쇼룸 구성입니다.'
+  },
+  counter: {
+    pos: [1.4, 1.85, 3.9], target: [0.4, 0.72, 1.05],
+    title: '① 앞쪽 흰색 서랍장 · 당근 픽업대',
+    desc: '3만 원 묶음 세트를 아래 서랍에 보관하고, 당근 단골 쿠폰 확인 후 10초 만에 수령하는 핵심 거점입니다.'
+  },
+  shelves: {
+    pos: [2.2, 1.75, 1.8], target: [-1.4, 1.0, -1.6],
+    title: '② 뒤쪽 ㄱ자 골드 선반 · 대표 쇼룸',
+    desc: '재고 박스는 모두 숨기고 대표 묶음 4~6세트만 여백 있게 진열해 매주 당근·인스타 실사 사진도 여기서 찍습니다.'
+  },
+  desk: {
+    pos: [1.1, 1.7, 2.3], target: [-1.35, 0.8, 0.1],
+    title: '③ 기둥 아래 화이트 테이블 · 상담 데스크',
+    desc: '예비 셀러·지사 10분 무료 상담 및 별난두부 등 예약 픽업 문의를 바로 받는 신뢰 거점입니다.'
+  },
+  kiosk: {
+    pos: [5.1, 1.65, 2.8], target: [2.95, 1.15, 0.55],
+    title: '④ 바닥 콘센트 옆 · 제로코너 55" 키오스크',
+    desc: '당근 쿠폰·특가 광고 송출(15초 슬롯)과 B2B 방문객 라이브 시연을 담당합니다. 우측 상단 버튼으로 ON/OFF 비교해 보세요.'
+  }
+};
+
+const wrap = document.getElementById('canvas-wrap');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf2ede4);
+scene.fog = new THREE.Fog(0xf2ede4, 14, 28);
+
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 60);
+camera.position.set(...VIEWS.overview.pos);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.06;
+wrap.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.maxPolarAngle = Math.PI * 0.48;
+controls.minDistance = 2.1;
+controls.maxDistance = 13.5;
+controls.target.set(...VIEWS.overview.target);
+
+// Lights
+const hemiLight = new THREE.HemisphereLight(0xfffdf9, 0xd8cec0, 0.85);
+scene.add(hemiLight);
+
+const mainDir = new THREE.DirectionalLight(0xfff7ea, 1.05);
+mainDir.position.set(5, 9, 6);
+mainDir.castShadow = true;
+mainDir.shadow.mapSize.set(2048, 2048);
+mainDir.shadow.camera.near = 1;
+mainDir.shadow.camera.far = 26;
+mainDir.shadow.camera.left = -7;
+mainDir.shadow.camera.right = 7;
+mainDir.shadow.camera.top = 7;
+mainDir.shadow.camera.bottom = -7;
+mainDir.shadow.bias = -0.0005;
+scene.add(mainDir);
+
+const fillLight = new THREE.DirectionalLight(0xdceaff, 0.35);
+fillLight.position.set(-6, 5, -4);
+scene.add(fillLight);
+
+// Desk lamp point light
+const lampLight = new THREE.PointLight(0xffcb80, 0.75, 3.6);
+lampLight.position.set(-1.35, 1.18, -0.2);
+scene.add(lampLight);
+
+// Helper canvas textures
+function makeTileTexture() {
+  const cv = document.createElement('canvas');
+  cv.width = 512; cv.height = 512;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#e7e0d4';
+  ctx.fillRect(0, 0, 512, 512);
+  // subtle marble speckles
+  for (let i = 0; i < 1200; i++) {
+    const x = Math.random() * 512, y = Math.random() * 512;
+    const r = Math.random() * 14 + 2;
+    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(205,196,182,0.16)' : 'rgba(255,252,245,0.22)';
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  // tile grout
+  ctx.strokeStyle = 'rgba(155,146,133,0.38)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(0, 0, 256, 256);
+  ctx.strokeRect(256, 0, 256, 256);
+  ctx.strokeRect(0, 256, 256, 256);
+  ctx.strokeRect(256, 256, 256, 256);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(8, 8);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makePosterTexture(title, sub, accent, bg1, bg2) {
+  const cv = document.createElement('canvas');
+  cv.width = 384; cv.height = 512;
+  const ctx = cv.getContext('2d');
+  const grd = ctx.createLinearGradient(0, 0, 0, 512);
+  grd.addColorStop(0, bg1); grd.addColorStop(1, bg2);
+  ctx.fillStyle = grd; ctx.fillRect(0, 0, 384, 512);
+  // minimal botanical / circle motif
+  ctx.fillStyle = 'rgba(255,255,255,0.45)';
+  ctx.beginPath(); ctx.arc(192, 195, 92, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = accent;
+  ctx.globalAlpha = 0.22;
+  ctx.beginPath(); ctx.arc(212, 212, 68, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = '#1e242b';
+  ctx.font = 'bold 34px "Noto Sans KR", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(title, 192, 365);
+  ctx.fillStyle = '#5b6470';
+  ctx.font = '20px "Noto Sans KR", sans-serif';
+  ctx.fillText(sub, 192, 404);
+  ctx.fillStyle = accent;
+  ctx.fillRect(142, 430, 100, 5);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// Animated ZeroCorner 55" kiosk canvas
+const kioskCanvas = document.createElement('canvas');
+kioskCanvas.width = 360; kioskCanvas.height = 640;
+const kctx = kioskCanvas.getContext('2d');
+const kioskTex = new THREE.CanvasTexture(kioskCanvas);
+kioskTex.colorSpace = THREE.SRGBColorSpace;
+const kioskSlides = [
+  { bg: '#0f2342', pill: '신도림 1층 픽업 특가', t1: '3만 원 묶음 세트', t2: '당근 단골 2천 원 할인', ft: '에스컬레이터 옆 쇼룸' },
+  { bg: '#14533c', pill: '매주 화 · 금 예약', t1: '인기 완제품 식품', t2: '퇴근길 10초 수령', ft: '사전 예약 한정 운영' },
+  { bg: '#9a3c00', pill: 'ZERO CORNER 55"', t1: '동네 광고 · 픽업', t2: '실시간 송출 쇼룸', ft: '도입 상담 데스크 운영' },
+];
+let currentSlide = -1;
+function drawKioskSlide(idx) {
+  const s = kioskSlides[idx];
+  kctx.fillStyle = s.bg; kctx.fillRect(0, 0, 360, 640);
+  kctx.fillStyle = 'rgba(255,255,255,0.08)';
+  kctx.beginPath(); kctx.arc(300, 110, 120, 0, Math.PI * 2); kctx.fill();
+  kctx.beginPath(); kctx.arc(60, 520, 95, 0, Math.PI * 2); kctx.fill();
+  // pill
+  kctx.fillStyle = '#ff6f0f';
+  kctx.beginPath(); kctx.roundRect(70, 96, 220, 44, 22); kctx.fill();
+  kctx.fillStyle = '#ffffff'; kctx.textAlign = 'center';
+  kctx.font = 'bold 20px "Noto Sans KR", sans-serif';
+  kctx.fillText(s.pill, 180, 125);
+  // title
+  kctx.font = 'bold 34px "Noto Sans KR", sans-serif';
+  kctx.fillText(s.t1, 180, 255);
+  kctx.fillStyle = '#ffe5cf';
+  kctx.font = 'bold 26px "Noto Sans KR", sans-serif';
+  kctx.fillText(s.t2, 180, 305);
+  // faux product card
+  kctx.fillStyle = 'rgba(255,255,255,0.92)';
+  kctx.beginPath(); kctx.roundRect(65, 360, 230, 145, 18); kctx.fill();
+  kctx.fillStyle = '#0f2342';
+  kctx.font = 'bold 22px "Noto Sans KR", sans-serif';
+  kctx.fillText('쿠폰 스캔 · 바로 수령', 180, 425);
+  kctx.fillStyle = '#ff6f0f';
+  kctx.font = 'bold 18px "Noto Sans KR", sans-serif';
+  kctx.fillText('신도림 테크노마트 1F', 180, 460);
+  // footer
+  kctx.fillStyle = 'rgba(255,255,255,0.75)';
+  kctx.font = '18px "Noto Sans KR", sans-serif';
+  kctx.fillText(s.ft, 180, 575);
+  kioskTex.needsUpdate = true;
+}
+drawKioskSlide(0);
+
+// Materials
+const matWhite = new THREE.MeshStandardMaterial({ color: 0xfbfaf7, roughness: 0.35, metalness: 0.02 });
+const matGlossWhite = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.14, metalness: 0.05 });
+const matCream = new THREE.MeshStandardMaterial({ color: 0xf1ece2, roughness: 0.65 });
+const matGold = new THREE.MeshStandardMaterial({ color: 0xc9a86a, roughness: 0.3, metalness: 0.72 });
+const matBlack = new THREE.MeshStandardMaterial({ color: 0x22262c, roughness: 0.45, metalness: 0.3 });
+const matOrange = new THREE.MeshStandardMaterial({ color: 0xff6f0f, roughness: 0.4 });
+const matWood = new THREE.MeshStandardMaterial({ color: 0xc7a37e, roughness: 0.68 });
+const matSage = new THREE.MeshStandardMaterial({ color: 0xcbd9cb, roughness: 0.6 });
+const matBoxWarm = new THREE.MeshStandardMaterial({ color: 0xefe3d2, roughness: 0.62 });
+const matGreen = new THREE.MeshStandardMaterial({ color: 0x4b7f52, roughness: 0.78 });
+const matSteel = new THREE.MeshStandardMaterial({ color: 0x9aa1a9, roughness: 0.38, metalness: 0.65 });
+
+// Floor
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.MeshStandardMaterial({ map: makeTileTexture(), roughness: 0.38, metalness: 0.04 }));
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+// Recessed floor power outlets (seen in the real photo!)
+for (const [ox, oz] of [[-0.25, 2.35], [2.85, 1.35]]) {
+  const outlet = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.015, 0.18), matSteel);
+  outlet.position.set(ox, 0.008, oz);
+  scene.add(outlet);
+}
+
+// Helper for box
+function addBox(parent, w, h, d, x, y, z, mat, cast = true) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  m.castShadow = cast;
+  m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+
+// ---- CENTRAL PILLAR (wrapped cleanly in warm ivory + orange trim) ----
+const pillar = new THREE.Group();
+pillar.position.set(-1.35, 0, -1.0);
+addBox(pillar, 0.92, 4.4, 0.92, 0, 2.2, 0, matCream);
+// Clean wrapped header band (replaces ISA KNOX / THE FACE SHOP!)
+addBox(pillar, 1.12, 0.42, 1.12, 0, 2.75, 0, matWhite);
+addBox(pillar, 1.15, 0.055, 1.15, 0, 2.53, 0, matOrange);
+addBox(pillar, 1.15, 0.04, 1.15, 0, 2.97, 0, matWood);
+
+// Framed Lifestyle Posters
+const frame1 = new THREE.Mesh(new THREE.BoxGeometry(0.76, 1.02, 0.04), matWood);
+frame1.position.set(0, 1.82, 0.47);
+pillar.add(frame1);
+const art1 = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.68, 0.94),
+  new THREE.MeshBasicMaterial({ map: makePosterTexture('SHOWROOM', '신도림 1층 픽업', '#ff6f0f', '#f7ede2', '#e8d8c5') })
+);
+art1.position.set(0, 1.82, 0.495);
+pillar.add(art1);
+
+const frame2 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.02, 0.76), matWood);
+frame2.position.set(0.47, 1.82, 0);
+pillar.add(frame2);
+const art2 = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.68, 0.94),
+  new THREE.MeshBasicMaterial({ map: makePosterTexture('당근 PICKUP', '직접 보고 챙기기', '#14784f', '#e7f2eb', '#d2e4d8') })
+);
+art2.rotation.y = Math.PI / 2;
+art2.position.set(0.495, 1.82, 0);
+pillar.add(art2);
+scene.add(pillar);
+
+// ---- L-SHAPED GOLD-FRAMED SHELVES ----
+function buildShelfUnit(len, x, z, rotY) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  g.rotation.y = rotY;
+  // base cabinet
+  addBox(g, len, 0.42, 0.44, 0, 0.21, 0, matWhite);
+  // back low wall
+  addBox(g, len, 1.56, 0.06, 0, 0.78, -0.2, matCream);
+  // 3 shelves
+  for (const sy of [0.76, 1.12, 1.48]) {
+    addBox(g, len, 0.035, 0.4, 0, sy, 0.0, matWhite);
+  }
+  // gold vertical rods
+  const bays = Math.max(2, Math.round(len / 0.85));
+  for (let i = 0; i <= bays; i++) {
+    const rx = -len / 2 + 0.04 + (i * (len - 0.08)) / bays;
+    for (const rz of [-0.14, 0.16]) {
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.08, 12), matGold);
+      rod.position.set(rx, 0.96, rz);
+      g.add(rod);
+    }
+  }
+  // curated minimalist gift boxes (generous whitespace!)
+  for (let i = 0; i < bays; i++) {
+    const cx = -len / 2 + (i + 0.5) * (len / bays);
+    const matA = i % 2 === 0 ? matBoxWarm : matSage;
+    addBox(g, 0.34, 0.2, 0.22, cx - 0.12, 0.52, 0.02, matA);
+    addBox(g, 0.18, 0.18, 0.16, cx + 0.18, 0.87, 0.02, matGlossWhite);
+    addBox(g, 0.28, 0.18, 0.2, cx, 1.23, 0.02, i % 2 === 0 ? matSage : matBoxWarm);
+    // sleek bottle accents
+    const btl = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.17, 16), i % 3 === 0 ? matGold : matBlack);
+    btl.position.set(cx + 0.2, 0.505, 0.04);
+    g.add(btl);
+  }
+  scene.add(g);
+}
+
+// Back wall shelf spanning behind booth
+buildShelfUnit(3.8, 0.55, -1.9, 0);
+// Left wing shelf
+buildShelfUnit(2.3, -2.75, -0.5, Math.PI / 2);
+// Right wing low display shelf
+buildShelfUnit(2.2, 2.35, -0.8, -Math.PI / 2);
+
+// ---- FRONT WHITE DRAWER COUNTER (당근 픽업 수령대) ----
+const counter = new THREE.Group();
+counter.position.set(0.35, 0, 1.15);
+addBox(counter, 3.3, 0.08, 0.72, 0, 0.9, 0, matGlossWhite);
+addBox(counter, 3.24, 0.82, 0.68, 0, 0.45, 0, matWhite);
+addBox(counter, 3.2, 0.06, 0.62, 0, 0.03, 0, matBlack);
+// 4 drawer sections with black handles
+for (let i = 0; i < 4; i++) {
+  const dx = -1.2 + i * 0.8;
+  // seam lines
+  addBox(counter, 0.008, 0.78, 0.01, dx - 0.39, 0.45, 0.345, matCream, false);
+  for (const hy of [0.76, 0.58]) {
+    addBox(counter, 0.76, 0.14, 0.015, dx, hy, 0.345, matGlossWhite, false);
+    addBox(counter, 0.16, 0.02, 0.04, dx, hy, 0.365, matBlack, false);
+  }
+}
+// Pickup stand sign on counter
+const signStand = addBox(counter, 0.22, 0.28, 0.02, -0.55, 1.08, 0.02, matGlossWhite);
+signStand.rotation.x = -0.15;
+addBox(counter, 0.18, 0.05, 0.025, -0.55, 1.16, 0.028, matOrange, false).rotation.x = -0.15;
+
+// Small potted plant on counter
+const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.068, 0.14, 16), matCream);
+pot.position.set(-0.08, 1.01, 0.02);
+counter.add(pot);
+for (let i = 0; i < 6; i++) {
+  const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), matGreen);
+  const a = (i / 6) * Math.PI * 2;
+  leaf.position.set(-0.08 + Math.cos(a) * 0.055, 1.13 + (i % 2) * 0.04, 0.02 + Math.sin(a) * 0.055);
+  leaf.scale.set(1, 0.7, 0.85);
+  counter.add(leaf);
+}
+// Two curated sample gift boxes
+for (const [bx, col] of [[0.55, matBoxWarm], [1.05, matSage]]) {
+  const box = addBox(counter, 0.34, 0.09, 0.28, bx, 0.99, 0.02, col);
+  box.rotation.x = 0.22;
+}
+scene.add(counter);
+
+// ---- WHITE CONSULTATION TABLE + CHAIRS ----
+const desk = new THREE.Group();
+desk.position.set(-1.35, 0, 0.15);
+addBox(desk, 1.25, 0.045, 0.72, 0, 0.74, 0, matGlossWhite);
+for (const [lx, lz] of [[-0.56, -0.3], [0.56, -0.3], [-0.56, 0.3], [0.56, 0.3]]) {
+  addBox(desk, 0.045, 0.74, 0.045, lx, 0.37, lz, matWhite);
+}
+// Cream brochures
+addBox(desk, 0.2, 0.012, 0.27, -0.25, 0.77, 0.1, matBoxWarm, false);
+addBox(desk, 0.2, 0.012, 0.27, 0.22, 0.77, 0.08, matCream, false);
+// Warm table lamp
+const lBase = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.03, 16), matGold);
+lBase.position.set(0.02, 0.78, -0.22);
+desk.add(lBase);
+const lStem = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.24, 12), matGold);
+lStem.position.set(0.02, 0.9, -0.22);
+desk.add(lStem);
+const lShade = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.08, 0.125, 0.15, 20),
+  new THREE.MeshStandardMaterial({ color: 0xfff3d8, emissive: 0xffc970, emissiveIntensity: 0.65, roughness: 0.5 })
+);
+lShade.position.set(0.02, 1.07, -0.22);
+desk.add(lShade);
+
+function addChair(x, z, ry) {
+  const ch = new THREE.Group();
+  ch.position.set(x, 0, z);
+  ch.rotation.y = ry;
+  addBox(ch, 0.42, 0.04, 0.42, 0, 0.45, 0, matWhite);
+  addBox(ch, 0.42, 0.44, 0.04, 0, 0.68, -0.19, matWhite);
+  for (const [lx, lz] of [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]]) {
+    addBox(ch, 0.035, 0.45, 0.035, lx, 0.225, lz, matWhite);
+  }
+  desk.add(ch);
+}
+addChair(-0.32, 0.55, Math.PI);
+addChair(0.32, 0.55, Math.PI);
+addChair(-0.82, 0.0, Math.PI / 2);
+scene.add(desk);
+
+// ---- ZEROCORNER 55" VERTICAL DIGITAL KIOSK ----
+const kioskGroup = new THREE.Group();
+kioskGroup.position.set(2.95, 0, 0.55);
+kioskGroup.rotation.y = -0.35;
+// base plate
+addBox(kioskGroup, 0.86, 0.055, 0.58, 0, 0.028, 0, matGlossWhite);
+// wood-trimmed body
+addBox(kioskGroup, 0.78, 1.88, 0.11, 0, 0.99, 0, matWood);
+addBox(kioskGroup, 0.72, 1.8, 0.12, 0, 0.99, 0.005, matBlack);
+// glowing 55" screen
+const screen = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.65, 1.15),
+  new THREE.MeshBasicMaterial({ map: kioskTex })
+);
+screen.position.set(0, 1.12, 0.068);
+kioskGroup.add(screen);
+// wheel-chair lower UI strip indicator
+addBox(kioskGroup, 0.55, 0.04, 0.015, 0, 0.42, 0.066, matOrange, false);
+scene.add(kioskGroup);
+
+// Camera tween state
+let camAnim = null;
+function moveToView(key) {
+  const v = VIEWS[key];
+  if (!v) return;
+  document.getElementById('info-title').textContent = v.title;
+  document.getElementById('info-desc').textContent = v.desc;
+  document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === key));
+  camAnim = {
+    t: 0,
+    startPos: camera.position.clone(),
+    endPos: new THREE.Vector3(...v.pos),
+    startTarget: controls.target.clone(),
+    endTarget: new THREE.Vector3(...v.target)
+  };
+}
+
+document.querySelectorAll('.view-btn').forEach(btn => {
+  btn.addEventListener('click', () => moveToView(btn.dataset.view));
+});
+
+// Kiosk ON/OFF toggle
+let kioskOn = true;
+const btnKiosk = document.getElementById('btn-kiosk');
+btnKiosk.addEventListener('click', () => {
+  kioskOn = !kioskOn;
+  kioskGroup.visible = kioskOn;
+  btnKiosk.classList.toggle('active', kioskOn);
+  btnKiosk.textContent = kioskOn ? '55" 키오스크 ON' : '55" 키오스크 OFF';
+});
+
+// Day / Evening lighting toggle
+let evening = false;
+const btnLight = document.getElementById('btn-light');
+btnLight.addEventListener('click', () => {
+  evening = !evening;
+  btnLight.classList.toggle('active', evening);
+  btnLight.textContent = evening ? '낮 백화점 조명' : '따뜻한 저녁 조명';
+  if (evening) {
+    scene.background.setHex(0xe5ddd0);
+    scene.fog.color.setHex(0xe5ddd0);
+    hemiLight.intensity = 0.48;
+    mainDir.intensity = 0.58;
+    lampLight.intensity = 2.1;
+  } else {
+    scene.background.setHex(0xf2ede4);
+    scene.fog.color.setHex(0xf2ede4);
+    hemiLight.intensity = 0.85;
+    mainDir.intensity = 1.05;
+    lampLight.intensity = 0.75;
+  }
+});
+
+// Cancel tween when user interacts
+controls.addEventListener('start', () => { camAnim = null; });
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// Animate
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.elapsedTime;
+
+  // Cycle kiosk screen every 4s
+  const slideIdx = Math.floor(elapsed / 4) % kioskSlides.length;
+  if (slideIdx !== currentSlide) {
+    currentSlide = slideIdx;
+    drawKioskSlide(slideIdx);
+  }
+
+  if (camAnim) {
+    camAnim.t = Math.min(1, camAnim.t + dt * 1.9);
+    const e = 1 - Math.pow(1 - camAnim.t, 3);
+    camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, e);
+    controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, e);
+    if (camAnim.t >= 1) camAnim = null;
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>
